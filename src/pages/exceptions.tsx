@@ -146,7 +146,7 @@ export default function ExceptionsPage() {
             return (
               <article
                 key={record.id}
-                className="rounded-xl border border-border bg-card p-5"
+                className="rounded-xl border border-border bg-card p-5 transition-colors hover:border-foreground/35"
               >
                 <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                   <div className="min-w-0 flex-1 space-y-3">

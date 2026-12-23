@@ -133,6 +133,7 @@ export default function AttendancePage() {
                         disabled={disabled}
                         aria-label={`Clock in for ${employee.name}`}
                         onChange={(event) => editPunch(record, 'clock_in', event.target.value)}
+                        onClick={(event) => event.currentTarget.showPicker?.()}
                         className={timeInputClass}
                       />
                       {adjustedIn && adjustedIn !== record.clock_in && (
@@ -146,6 +147,7 @@ export default function AttendancePage() {
                         disabled={disabled}
                         aria-label={`Clock out for ${employee.name}`}
                         onChange={(event) => editPunch(record, 'clock_out', event.target.value)}
+                        onClick={(event) => event.currentTarget.showPicker?.()}
                         className={timeInputClass}
                       />
                       {adjustedOut && adjustedOut !== record.clock_out && (

@@ -41,9 +41,9 @@
   color-scheme: light;
   --radius: 0;
 
-  --background: oklch(0.982 0.003 90);
+  --background: #ffffff;
   --foreground: oklch(0.24 0.012 260);
-  --card: oklch(0.996 0.001 90);
+  --card: #ffffff;
   --card-foreground: var(--foreground);
   --primary: oklch(0.34 0.11 248);
   --primary-foreground: oklch(0.99 0 0);
@@ -64,7 +64,7 @@
   --border: oklch(0.915 0.008 250);
   --input: oklch(0.87 0.01 250);
   --ring: oklch(0.5 0.11 248);
-  --sidebar: oklch(0.982 0.003 90);
+  --sidebar: #ffffff;
   --sidebar-foreground: oklch(0.28 0.03 250);
   --sidebar-border: oklch(0.955 0.005 250);
 }
@@ -97,6 +97,21 @@
 dialog::backdrop {
   background: oklch(0.24 0.012 260 / 0.4);
   backdrop-filter: blur(2px);
+}
+
+.time-input {
+  position: relative;
+  cursor: pointer;
+  transition: border-color 150ms ease;
+}
+
+.time-input:hover {
+  border-color: color-mix(in oklch, var(--foreground) 35%, transparent);
+}
+
+.time-input::-webkit-calendar-picker-indicator {
+  cursor: pointer;
+  opacity: 0.7;
 }
 
 .rounded-sm,

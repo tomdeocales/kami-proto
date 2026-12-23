@@ -177,7 +177,8 @@ export function AdjustDialog({ record, onClose }: DialogProps) {
               type="time"
               value={clockIn}
               onChange={(event) => setClockIn(event.target.value)}
-              className={inputClass + ' font-mono tnum'}
+              onClick={(event) => event.currentTarget.showPicker?.()}
+              className={inputClass + ' time-input font-mono tnum'}
             />
           </div>
           <div className="space-y-1.5">
@@ -187,7 +188,8 @@ export function AdjustDialog({ record, onClose }: DialogProps) {
               type="time"
               value={clockOut}
               onChange={(event) => setClockOut(event.target.value)}
-              className={inputClass + ' font-mono tnum'}
+              onClick={(event) => event.currentTarget.showPicker?.()}
+              className={inputClass + ' time-input font-mono tnum'}
             />
           </div>
         </div>
