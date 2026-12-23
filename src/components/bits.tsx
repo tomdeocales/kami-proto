@@ -4,11 +4,11 @@ import { cn } from '@/lib/format'
 import type { ExceptionFlag, RecordStatus } from '@/lib/types'
 
 const STATUS_META: Record<RecordStatus, { label: string; className: string; dot: string }> = {
-  clean: { label: 'Clean', className: 'bg-success/10 text-success-ink', dot: 'bg-success' },
-  needs_review: { label: 'Needs review', className: 'bg-warning/25 text-warning-ink', dot: 'bg-warning' },
-  approved: { label: 'Approved', className: 'bg-primary/10 text-primary', dot: 'bg-primary' },
-  adjusted: { label: 'Adjusted', className: 'bg-primary/10 text-primary', dot: 'bg-primary' },
-  rejected: { label: 'Rejected', className: 'bg-destructive/10 text-destructive', dot: 'bg-destructive' },
+  clean: { label: 'Clean', className: 'bg-success/20 text-success-ink', dot: 'bg-success' },
+  needs_review: { label: 'Needs review', className: 'bg-warning/35 text-warning-ink', dot: 'bg-warning' },
+  approved: { label: 'Approved', className: 'bg-primary/15 text-primary', dot: 'bg-primary' },
+  adjusted: { label: 'Adjusted', className: 'bg-primary/15 text-primary', dot: 'bg-primary' },
+  rejected: { label: 'Rejected', className: 'bg-destructive/15 text-destructive', dot: 'bg-destructive' },
 }
 
 export function StatusPill({ status, className }: { status: RecordStatus; className?: string }) {
@@ -63,7 +63,7 @@ export function StatCard({
           ? 'text-primary'
           : 'text-foreground'
   return (
-    <div className="rounded-xl border border-border bg-card p-5 shadow-sm">
+    <div className="rounded-xl border border-border bg-card p-5">
       <div className="flex items-center justify-between gap-2">
         <p className="text-[11px] font-bold tracking-[0.1em] text-muted-foreground uppercase">{label}</p>
         {icon && <span className="text-muted-foreground/70">{icon}</span>}
@@ -171,7 +171,7 @@ export function Label({
 }
 
 export const inputClass =
-  'h-9 w-full rounded-md border border-input bg-card px-3 text-sm text-foreground shadow-sm transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 disabled:opacity-60'
+  'h-9 w-full rounded-md border border-input bg-card px-3 text-sm text-foreground transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 disabled:opacity-60'
 
 export const timeInputClass =
-  'h-8 w-[7rem] rounded-md border border-input bg-card px-2 font-mono text-[13px] tnum text-foreground shadow-sm transition-colors focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 disabled:opacity-60'
+  'h-8 w-[7rem] rounded-md border border-input bg-card px-2 font-mono text-[13px] tnum text-foreground transition-colors focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 disabled:opacity-60'

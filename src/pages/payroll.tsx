@@ -88,7 +88,7 @@ export default function PayrollPage() {
               <a
                 href="/api/payroll/export"
                 download
-                className="inline-flex h-9 items-center justify-center gap-2 rounded-md border border-border bg-card px-3.5 text-sm font-semibold text-foreground shadow-sm transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+                className="inline-flex h-9 items-center justify-center gap-2 rounded-md border border-border bg-card px-3.5 text-sm font-semibold text-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
               >
                 <Download className="h-4 w-4" aria-hidden="true" />
                 Download CSV
@@ -159,23 +159,26 @@ export default function PayrollPage() {
         <StatCard
           label="Employees paid"
           value={totals.employee_count}
+          tone="primary"
           hint={`of ${summary.total} records${totals.excluded_count > 0 ? ` · ${totals.excluded_count} rejected` : ''}`}
         />
         <StatCard
           label="Overtime credited"
           value={hoursDecimalLabel(totals.ot_minutes)}
           mono
+          tone="success"
           hint={`After the OT start, ${policyRoundingLabel(policy)}`}
         />
         <StatCard
           label="Late deducted"
           value={`${totals.late_minutes} min`}
           mono
+          tone={totals.late_minutes > 0 ? 'warning' : 'success'}
           hint={`After the ${policy.late_grace_minutes}-min grace period`}
         />
       </section>
 
-      <section className="mt-6 overflow-hidden rounded-xl border border-border bg-card shadow-sm" aria-label="Payroll register">
+      <section className="mt-6 overflow-hidden rounded-xl border border-border bg-card" aria-label="Payroll register">
         <div className="flex flex-wrap items-end justify-between gap-2 border-b border-border px-5 py-4">
           <div>
             <h2 className="text-sm font-bold tracking-tight text-foreground">Payroll register</h2>
@@ -289,7 +292,7 @@ export default function PayrollPage() {
       </section>
 
       {run && run.lines.some((line) => line.note) && (
-        <section className="mt-5 rounded-xl border border-border bg-card p-5 shadow-sm" aria-labelledby="notes-heading">
+        <section className="mt-5 rounded-xl border border-border bg-card p-5" aria-labelledby="notes-heading">
           <h2 id="notes-heading" className="text-sm font-bold tracking-tight text-foreground">
             Manager notes on adjusted days
           </h2>

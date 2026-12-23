@@ -104,6 +104,7 @@ export default function OverviewPage() {
           label="Employees on shift"
           value={summary.total}
           hint={`Across ${sites.join(', ')}`}
+          tone="primary"
           icon={<Users className="h-4 w-4" aria-hidden="true" />}
         />
         <StatCard
@@ -130,7 +131,7 @@ export default function OverviewPage() {
         />
       </section>
 
-      <section aria-label="Workflow" className="mt-6 overflow-hidden rounded-xl border border-border bg-border shadow-sm">
+      <section aria-label="Workflow" className="mt-6 overflow-hidden rounded-xl border border-border bg-border">
         <div className="grid gap-px sm:grid-cols-2 lg:grid-cols-4">
           {steps.map((step, index) => {
             const Icon = step.icon
@@ -160,7 +161,7 @@ export default function OverviewPage() {
       </section>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-5">
-        <section className="overflow-hidden rounded-xl border border-border bg-card shadow-sm lg:col-span-3" aria-labelledby="waiting-heading">
+        <section className="overflow-hidden rounded-xl border border-border bg-card lg:col-span-3" aria-labelledby="waiting-heading">
           <div className="flex items-start justify-between gap-3 border-b border-border px-5 py-4">
             <div>
               <h2 id="waiting-heading" className="text-sm font-bold tracking-tight">
@@ -238,7 +239,7 @@ export default function OverviewPage() {
           )}
         </section>
 
-        <section className="rounded-xl border border-border bg-card p-5 shadow-sm lg:col-span-2" aria-labelledby="policy-heading">
+        <section className="rounded-xl border border-border bg-card p-5 lg:col-span-2" aria-labelledby="policy-heading">
           <div className="flex items-center justify-between gap-2">
             <h2 id="policy-heading" className="text-sm font-bold tracking-tight">
               Active policy

@@ -39,7 +39,7 @@
 
 :root {
   color-scheme: light;
-  --radius: 0.625rem;
+  --radius: 0;
 
   --background: oklch(0.982 0.003 90);
   --foreground: oklch(0.24 0.012 260);
@@ -53,18 +53,18 @@
   --muted-foreground: oklch(0.495 0.022 250);
   --accent: oklch(0.945 0.012 248);
   --accent-foreground: oklch(0.27 0.04 250);
-  --destructive: oklch(0.55 0.21 27);
+  --destructive: oklch(0.61 0.22 25);
   --destructive-foreground: oklch(0.99 0 0);
-  --success: oklch(0.62 0.13 152);
+  --success: oklch(0.68 0.17 152);
   --success-foreground: oklch(0.99 0 0);
-  --success-ink: oklch(0.45 0.105 152);
-  --warning: oklch(0.78 0.14 72);
+  --success-ink: oklch(0.38 0.14 152);
+  --warning: oklch(0.78 0.18 72);
   --warning-foreground: oklch(0.3 0.06 60);
-  --warning-ink: oklch(0.5 0.115 58);
+  --warning-ink: oklch(0.48 0.16 55);
   --border: oklch(0.915 0.008 250);
   --input: oklch(0.87 0.01 250);
   --ring: oklch(0.5 0.11 248);
-  --sidebar: oklch(0.993 0.002 90);
+  --sidebar: oklch(0.982 0.003 90);
   --sidebar-foreground: oklch(0.28 0.03 250);
   --sidebar-border: oklch(0.925 0.008 250);
 }
@@ -97,4 +97,14 @@
 dialog::backdrop {
   background: oklch(0.24 0.012 260 / 0.4);
   backdrop-filter: blur(2px);
+}
+
+.rounded-sm,
+.rounded,
+.rounded-md,
+.rounded-lg,
+.rounded-xl,
+.rounded-2xl,
+.rounded-3xl {
+  border-radius: 0;
 }

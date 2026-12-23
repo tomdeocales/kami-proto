@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { NavLink } from 'react-router-dom'
 import {
   CalendarClock,
@@ -31,9 +32,22 @@ const NAV_ITEMS: NavItem[] = [
   { to: '/rules', label: 'Rules & notes', icon: SlidersHorizontal },
 ]
 
+function useScrolled() {
+  const [scrolled, setScrolled] = useState(false)
+
+  useEffect(() => {
+    const update = () => setScrolled(window.scrollY > 0)
+    update()
+    window.addEventListener('scroll', update, { passive: true })
+    return () => window.removeEventListener('scroll', update)
+  }, [])
+
+  return scrolled
+}
+
 function BrandMark() {
   return (
-    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground shadow-sm">
+    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-primary text-primary-foreground">
       <Clock3 className="h-4.5 w-4.5" aria-hidden="true" />
     </div>
   )
@@ -58,7 +72,7 @@ export function Sidebar({ state }: { state: State }) {
       </div>
 
       <p className="px-5 pb-2 text-[10px] font-bold tracking-[0.16em] text-muted-foreground/80 uppercase">Workflow</p>
-      <nav aria-label="Main" className="flex-1 space-y-0.5 px-3">
+      <nav aria-label="Main" className="flex-1 space-y-0.5 px-2">
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon
           const badge = item.badgeKey === 'pending' ? pending : 0
@@ -69,7 +83,7 @@ export function Sidebar({ state }: { state: State }) {
               end={item.end}
               className={({ isActive }) =>
                 cn(
-                  'flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40',
+                  'flex items-center gap-3 rounded-lg px-3 py-2 text-[13px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40',
                   isActive
                     ? 'bg-primary/10 text-primary'
                     : 'text-muted-foreground hover:bg-secondary hover:text-foreground',
@@ -109,8 +123,9 @@ export function Sidebar({ state }: { state: State }) {
 
 export function MobileNav({ state }: { state: State }) {
   const pending = state.summary.pending_count
+  const scrolled = useScrolled()
   return (
-    <div className="sticky top-0 z-30 border-b border-sidebar-border bg-sidebar lg:hidden">
+    <div className={cn('sticky top-0 z-30 bg-sidebar lg:hidden', scrolled && 'border-b border-sidebar-border')}>
       <div className="flex items-center justify-between gap-3 px-4 pt-3 pb-2">
         <div className="flex items-center gap-2.5">
           <BrandMark />
@@ -154,8 +169,9 @@ export function MobileNav({ state }: { state: State }) {
 
 export function TopBar({ state }: { state: State }) {
   const submitted = state.payroll.submitted
+  const scrolled = useScrolled()
   return (
-    <div className="sticky top-0 z-20 hidden border-b border-border/80 bg-background/85 backdrop-blur lg:block">
+    <div className={cn('sticky top-0 z-20 hidden bg-sidebar/95 backdrop-blur lg:block', scrolled && 'border-b border-border/80')}>
       <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-10">
         <p className="text-xs font-semibold tracking-wide text-muted-foreground">
           Payroll cutoff · {formatWorkDate(state.work_date)}

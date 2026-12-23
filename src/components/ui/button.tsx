@@ -5,8 +5,8 @@ type Variant = 'primary' | 'outline' | 'ghost' | 'danger'
 type Size = 'sm' | 'md' | 'icon'
 
 const VARIANTS: Record<Variant, string> = {
-  primary: 'bg-primary text-primary-foreground shadow-sm hover:bg-primary/90',
-  outline: 'border border-border bg-card text-foreground shadow-sm hover:bg-secondary',
+  primary: 'bg-primary text-primary-foreground hover:bg-primary/90',
+  outline: 'border border-border bg-card text-foreground hover:bg-secondary',
   ghost: 'text-muted-foreground hover:bg-secondary hover:text-foreground',
   danger: 'border border-destructive/20 bg-destructive/8 text-destructive hover:bg-destructive/14',
 }

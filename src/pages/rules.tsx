@@ -158,7 +158,7 @@ export default function RulesPage() {
         description="The client's timekeeping rules, the assumptions made where the brief is silent, and the questions to confirm before production. Policy values are editable so rule changes can be tested live."
       />
 
-      <section className="overflow-hidden rounded-xl border border-border bg-card shadow-sm" aria-labelledby="policy-editor-heading">
+      <section className="overflow-hidden rounded-xl border border-border bg-card" aria-labelledby="policy-editor-heading">
         <div className="flex flex-col gap-2 border-b border-border px-5 py-4 sm:flex-row sm:items-start sm:justify-between">
           <div>
             <h2 id="policy-editor-heading" className="text-sm font-bold tracking-tight text-foreground">
@@ -353,7 +353,7 @@ export default function RulesPage() {
       </section>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
-        <section className="rounded-xl border border-border bg-card p-5 shadow-sm" aria-labelledby="math-heading">
+        <section className="rounded-xl border border-border bg-card p-5" aria-labelledby="math-heading">
           <h2 id="math-heading" className="text-sm font-bold tracking-tight text-foreground">
             How the numbers are built
           </h2>
@@ -399,7 +399,7 @@ export default function RulesPage() {
           </div>
         </section>
 
-        <section className="rounded-xl border border-border bg-card p-5 shadow-sm" aria-labelledby="assumptions-heading">
+        <section className="rounded-xl border border-border bg-card p-5" aria-labelledby="assumptions-heading">
           <h2 id="assumptions-heading" className="text-sm font-bold tracking-tight text-foreground">
             Assumptions we made
           </h2>
@@ -416,7 +416,7 @@ export default function RulesPage() {
       </div>
 
       <div className="mt-6 grid gap-6 lg:grid-cols-2">
-        <section className="rounded-xl border border-border bg-card p-5 shadow-sm" aria-labelledby="questions-heading">
+        <section className="rounded-xl border border-border bg-card p-5" aria-labelledby="questions-heading">
           <h2 id="questions-heading" className="text-sm font-bold tracking-tight text-foreground">
             Questions for the client before production
           </h2>
@@ -434,7 +434,7 @@ export default function RulesPage() {
         </section>
 
         <div className="space-y-6">
-          <section className="rounded-xl border border-border bg-card p-5 shadow-sm" aria-labelledby="try-heading">
+          <section className="rounded-xl border border-border bg-card p-5" aria-labelledby="try-heading">
             <h2 id="try-heading" className="text-sm font-bold tracking-tight text-foreground">
               A five-minute test script
             </h2>
@@ -462,7 +462,7 @@ export default function RulesPage() {
             </ol>
           </section>
 
-          <section className="rounded-xl border border-border bg-card p-5 shadow-sm" aria-labelledby="about-heading">
+          <section className="rounded-xl border border-border bg-card p-5" aria-labelledby="about-heading">
             <div className="flex flex-wrap items-start justify-between gap-3">
               <div>
                 <h2 id="about-heading" className="text-sm font-bold tracking-tight text-foreground">

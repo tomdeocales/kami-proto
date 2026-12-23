@@ -71,7 +71,7 @@ export default function AttendancePage() {
         </InlineNote>
       </div>
 
-      <section className="overflow-hidden rounded-xl border border-border bg-card shadow-sm" aria-label="Attendance records">
+      <section className="overflow-hidden rounded-xl border border-border bg-card" aria-label="Attendance records">
         <div className="overflow-x-auto">
           <table className="w-full min-w-[850px] text-sm">
             <thead>

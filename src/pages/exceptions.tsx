@@ -125,7 +125,7 @@ export default function ExceptionsPage() {
         </div>
 
         {pending.length === 0 ? (
-          <div className="flex flex-col items-center gap-2 rounded-xl border border-border bg-card px-6 py-12 text-center shadow-sm">
+          <div className="flex flex-col items-center gap-2 rounded-xl border border-border bg-card px-6 py-12 text-center">
             <CircleCheck className="h-8 w-8 text-success" aria-hidden="true" />
             <p className="text-sm font-semibold text-foreground">All exceptions are resolved</p>
             <p className="max-w-md text-[13px] leading-relaxed text-muted-foreground">
@@ -146,7 +146,7 @@ export default function ExceptionsPage() {
             return (
               <article
                 key={record.id}
-                className="rounded-xl border border-border bg-card p-5 shadow-sm transition-shadow hover:shadow-md"
+                className="rounded-xl border border-border bg-card p-5"
               >
                 <div className="flex flex-col gap-4 lg:flex-row lg:items-start lg:justify-between">
                   <div className="min-w-0 flex-1 space-y-3">
@@ -230,7 +230,7 @@ export default function ExceptionsPage() {
             No decisions yet. Approved, adjusted and rejected records will be logged here with the manager&apos;s note.
           </p>
         ) : (
-          <div className="mt-3 overflow-hidden rounded-xl border border-border bg-card shadow-sm">
+          <div className="mt-3 overflow-hidden rounded-xl border border-border bg-card">
             <div className="overflow-x-auto">
               <table className="w-full min-w-[860px] text-sm">
                 <thead>
