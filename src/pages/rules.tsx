@@ -96,7 +96,7 @@ export default function RulesPage() {
       <PageHeader
         eyebrow="Client policy & prototype notes"
         title="Rules the prototype runs on."
-        description="The client's timekeeping rules, the assumptions made where the brief is silent, and the questions to confirm before production. Policy values are editable so rule changes can be tested live."
+        description="The client's timekeeping rules. Policy values are editable so rule changes can be tested live."
       />
 
       <section className="overflow-hidden rounded-xl border border-border bg-card" aria-labelledby="policy-editor-heading">
