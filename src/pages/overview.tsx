@@ -288,7 +288,7 @@ export default function OverviewPage() {
               to="/rules"
               className="inline-flex items-center gap-1 text-xs font-bold text-primary underline-offset-4 hover:underline"
             >
-              Edit rules, assumptions & questions
+              Edit rules
               <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
             </Link>
           </div>
