@@ -22,65 +22,6 @@ const CLIENT_DEFAULTS: Policy = {
   unusual_ot_threshold_minutes: 120,
 }
 
-const ASSUMPTIONS = [
-  {
-    lead: 'Standard day is 8.00 hrs.',
-    text: ' 9:00 AM to 6:00 PM minus a fixed 1-hour unpaid lunch. Lunch punches are not tracked.',
-  },
-  {
-    lead: 'On time means arriving at or before 9:10 AM.',
-    text: ' Later than that, every minute from 9:00 AM is deducted — 9:14 is 14 min late, not 4.',
-  },
-  {
-    lead: 'Early outs mirror the late rule.',
-    text: ' A 10-min grace, then the whole gap before 6:00 PM is deducted and flagged. The brief is silent on early outs — this is our working assumption.',
-  },
-  {
-    lead: '6:00–6:30 PM is a buffer.',
-    text: ' It is neither extra pay nor overtime. Overtime only starts after 6:30 PM.',
-  },
-  {
-    lead: 'OT is rounded down to 30-minute blocks.',
-    text: ' Measured from 6:30 PM to clock-out, leftover minutes are forfeited — 42 min becomes 30 min, 15 min becomes 0.',
-  },
-  {
-    lead: 'Early arrivals earn nothing extra.',
-    text: ' Clocking in before 9:00 AM does not add credit or overtime.',
-  },
-  {
-    lead: 'A missing or inverted punch holds the day as Pending.',
-    text: ' There are no payable hours until a manager enters the missing time or rejects the day.',
-  },
-  {
-    lead: 'Unusual OT means 2 hrs or more of rounded OT.',
-    text: ' It is flagged for review and stays payable only once a manager approves it.',
-  },
-  {
-    lead: 'One decision covers the whole day.',
-    text: ' Approve accepts the computed hours; Adjust can fix times and/or excuse a late arrival (note required); Reject removes the day from the run with 0 payable hours (note required).',
-  },
-  {
-    lead: 'Editing a punch resets that day’s decision.',
-    text: ' The source inputs changed, so the manager review no longer applies.',
-  },
-  {
-    lead: 'Hours are minutes ÷ 60, shown to 2 decimals.',
-    text: ' 496 min becomes 8.27 hrs. Same-day shifts only — overnight shifts, rest days and holidays are out of scope for this prototype.',
-  },
-]
-
-const QUESTIONS = [
-  'Early departures: should they follow the same 10-min grace and full deduction as late arrivals, or unpaid minute-for-minute / half-day rules?',
-  'Does 9:00 AM–6:00 PM apply to all ~500 employees, or do sites and roles have different shifts (night shift, part-time, split shifts)?',
-  'Should time before 9:00 AM count as credit or overtime, or is it simply ignored?',
-  'When a late arrival is excused, should the late minutes stay visible on the payroll file for audit, or disappear from the report?',
-  'Missing punches that cannot be verified: zero the day, pay the standard 8 hrs, or move it to the next cutoff?',
-  'Rest days, holidays and weekend work: how are they paid, and does overtime still start at 6:30 PM?',
-  'Should manager adjustments sync back to KAMI timekeeping, or only flow forward to KAMI Payroll?',
-  'Who can approve — site managers only, or HR/payroll as well? Does every exception need review, or only those over a threshold?',
-  'If a punch is corrected after the register is sent, is the difference paid in the next cutoff, and how is it logged?',
-]
-
 const BOUNDARIES = [
   '9:10 AM → not late',
   '9:11 AM → 11 min late',
@@ -352,7 +293,7 @@ export default function RulesPage() {
         </div>
       </section>
 
-      <div className="mt-6 grid gap-6 lg:grid-cols-2">
+      <div className="mt-6 grid items-start gap-6 lg:grid-cols-2">
         <section className="rounded-xl border border-border bg-card p-5" aria-labelledby="math-heading">
           <h2 id="math-heading" className="text-sm font-bold tracking-tight text-foreground">
             How the numbers are built
@@ -399,90 +340,26 @@ export default function RulesPage() {
           </div>
         </section>
 
-        <section className="rounded-xl border border-border bg-card p-5" aria-labelledby="assumptions-heading">
-          <h2 id="assumptions-heading" className="text-sm font-bold tracking-tight text-foreground">
-            Assumptions we made
-          </h2>
-          <p className="mt-0.5 text-xs text-muted-foreground">Where the brief leaves room to interpret, this is what the prototype assumes.</p>
-          <ol className="mt-3.5 list-decimal space-y-2.5 pl-5 text-[13px] leading-relaxed text-muted-foreground marker:font-semibold marker:text-muted-foreground/70">
-            {ASSUMPTIONS.map((item) => (
-              <li key={item.lead}>
-                <span className="font-semibold text-foreground">{item.lead}</span>
-                {item.text}
-              </li>
-            ))}
-          </ol>
-        </section>
-      </div>
-
-      <div className="mt-6 grid gap-6 lg:grid-cols-2">
-        <section className="rounded-xl border border-border bg-card p-5" aria-labelledby="questions-heading">
-          <h2 id="questions-heading" className="text-sm font-bold tracking-tight text-foreground">
-            Questions for the client before production
-          </h2>
-          <p className="mt-0.5 text-xs text-muted-foreground">What we would confirm in the next working session.</p>
-          <ul className="mt-3.5 space-y-2.5 text-[13px] leading-relaxed text-muted-foreground">
-            {QUESTIONS.map((question, index) => (
-              <li key={question} className="flex gap-2.5">
-                <span className="tnum mt-0.5 font-mono text-[11px] font-semibold text-primary/80">
-                  {String(index + 1).padStart(2, '0')}
-                </span>
-                <span>{question}</span>
-              </li>
-            ))}
-          </ul>
-        </section>
-
-        <div className="space-y-6">
-          <section className="rounded-xl border border-border bg-card p-5" aria-labelledby="try-heading">
-            <h2 id="try-heading" className="text-sm font-bold tracking-tight text-foreground">
-              A five-minute test script
-            </h2>
-            <ol className="mt-3 list-decimal space-y-2.5 pl-5 text-[13px] leading-relaxed text-muted-foreground marker:font-semibold marker:text-muted-foreground/70">
-              <li>
-                <span className="font-semibold text-foreground">Attendance:</span> change Maria&apos;s clock-out to 19:00 — OT becomes 30 min
-                and payable jumps to 8.50 hrs.
-              </li>
-              <li>
-                <span className="font-semibold text-foreground">Attendance:</span> set Daniel&apos;s clock-in to 9:09 — still inside the
-                grace, still 8.00 hrs.
-              </li>
-              <li>
-                <span className="font-semibold text-foreground">Exceptions:</span> Approve John (8.27 hrs), then Adjust Anna by entering a
-                6:00 PM clock-out with a note — the day clears at 8.00 hrs.
-              </li>
-              <li>
-                <span className="font-semibold text-foreground">Payroll:</span> once the queue is clear, Send to KAMI Payroll, download the
-                CSV, and Reopen the run if you want to keep testing.
-              </li>
-              <li>
-                <span className="font-semibold text-foreground">Rules:</span> set OT rounding to “Up” with a 15-min minimum qualifying OT —
-                the interview-style rule change takes effect immediately.
-              </li>
-            </ol>
-          </section>
-
-          <section className="rounded-xl border border-border bg-card p-5" aria-labelledby="about-heading">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div>
-                <h2 id="about-heading" className="text-sm font-bold tracking-tight text-foreground">
-                  About this prototype
-                </h2>
-                <p className="mt-0.5 text-xs text-muted-foreground">Single manager desk, no login, seeded demo data.</p>
-              </div>
-              <Button variant="outline" size="sm" onClick={() => setConfirmReset(true)}>
-                <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
-                Reset demo data
-              </Button>
+        <section className="rounded-xl border border-border bg-card p-5" aria-labelledby="about-heading">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h2 id="about-heading" className="text-sm font-bold tracking-tight text-foreground">
+                About this prototype
+              </h2>
+              <p className="mt-0.5 text-xs text-muted-foreground">Single manager desk, no login, seeded demo data.</p>
             </div>
-            <p className="mt-3 text-[13px] leading-relaxed text-muted-foreground">
-              Express API with a SQLite database behind a React front end. Sixteen sample attendance records for{' '}
-              <span className="font-semibold text-foreground">Tue, Dec 22, 2026</span> across three sites, the client&apos;s rules in a
-              single policy record, manager decisions logged per day, and a locked payroll snapshot with CSV export. Resetting restores
-              the original records, policy and empty review queue.
-            </p>
-          </section>
-        </div>
+            <Button variant="outline" size="sm" onClick={() => setConfirmReset(true)}>
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              Reset demo data
+            </Button>
+          </div>
+          <p className="mt-3 text-[13px] leading-relaxed text-muted-foreground">
+            Express API with a SQLite database behind a React front end. Sixteen sample attendance records for{' '}
+            <span className="font-semibold text-foreground">Tue, Dec 22, 2026</span> across three sites, the client&apos;s rules in a
+            single policy record, manager decisions logged per day, and a locked payroll snapshot with CSV export. Resetting restores
+            the original records, policy and empty review queue.
+          </p>
+        </section>
       </div>
 
       <ConfirmDialog

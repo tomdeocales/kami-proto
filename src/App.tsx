@@ -15,14 +15,18 @@ function Shell() {
   if (error || !state) return <ErrorScreen message={error instanceof Error ? error.message : undefined} onRetry={refresh} />
 
   return (
-    <div className="min-h-screen bg-background text-foreground">
+    <div className="min-h-screen bg-sidebar text-foreground">
       <Sidebar state={state} />
-      <div className="lg:pl-64">
-        <MobileNav state={state} />
+      <div className="flex min-h-screen flex-col lg:ml-64 lg:h-screen">
         <TopBar state={state} />
-        <main className="mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6 lg:px-10">
-          <Outlet />
-        </main>
+        <MobileNav state={state} />
+        <div className="flex flex-1 flex-col lg:min-h-0 lg:px-3 lg:pt-3 lg:pb-3">
+          <div className="flex-1 bg-background lg:min-h-0 lg:overflow-y-auto lg:rounded-2xl">
+            <main className="mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6 lg:px-10">
+              <Outlet />
+            </main>
+          </div>
+        </div>
       </div>
       <Toaster position="bottom-right" richColors closeButton toastOptions={{ style: { fontFamily: 'inherit' } }} />
     </div>
