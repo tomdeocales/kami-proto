@@ -1,7 +1,7 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactNode } from 'react'
 import { RotateCcw, Save } from 'lucide-react'
 import { toast } from 'sonner'
-import { ErrorText, InlineNote, Label, PageHeader, inputClass } from '@/components/bits'
+import { ErrorText, InlineNote, Label, inputClass } from '@/components/bits'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { Button } from '@/components/ui/button'
 import { kamiApi } from '@/lib/api'
@@ -33,6 +33,38 @@ const BOUNDARIES = [
 
 function numberValue(raw: string) {
   return raw === '' ? 0 : Number(raw)
+}
+
+function PolicyRow({
+  htmlFor,
+  label,
+  hint,
+  description,
+  borderBottom = true,
+  children,
+}: {
+  htmlFor: string
+  label: string
+  hint?: string
+  description: string
+  borderBottom?: boolean
+  children: ReactNode
+}) {
+  return (
+    <div
+      className={`grid gap-2 py-4 sm:grid-cols-[minmax(0,1fr)_14rem] sm:items-center sm:gap-8 ${
+        borderBottom ? 'border-b border-border' : ''
+      }`}
+    >
+      <div className="space-y-1">
+        <Label htmlFor={htmlFor} hint={hint}>
+          {label}
+        </Label>
+        <p className="text-[13px] leading-relaxed text-muted-foreground">{description}</p>
+      </div>
+      <div className="w-full sm:justify-self-end">{children}</div>
+    </div>
+  )
 }
 
 export default function RulesPage() {
@@ -93,23 +125,22 @@ export default function RulesPage() {
 
   return (
     <div>
-      <PageHeader
-        eyebrow="Client policy & prototype notes"
-        title="Rules the prototype runs on."
-        description="The client's timekeeping rules. Policy values are editable so rule changes can be tested live."
-      />
+      <header className="pt-6 pb-8">
+        <h1 className="text-[27px] leading-tight font-semibold tracking-tight text-foreground sm:text-[30px]">Rules &amp; notes</h1>
+        <p className="mt-2 text-sm text-muted-foreground">Manage attendance and overtime policy for this workspace.</p>
+      </header>
 
-      <section className="overflow-hidden rounded-xl border border-border bg-card" aria-labelledby="policy-editor-heading">
-        <div className="flex flex-col gap-2 border-b border-border px-5 py-4 sm:flex-row sm:items-start sm:justify-between">
+      <section aria-labelledby="policy-editor-heading">
+        <div className="flex flex-col gap-4 border-b border-border pb-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h2 id="policy-editor-heading" className="text-sm font-bold tracking-tight text-foreground">
-              Active policy
+            <h2 id="policy-editor-heading" className="text-[15px] font-semibold tracking-tight text-foreground">
+              Details
             </h2>
-            <p className="mt-0.5 max-w-2xl text-xs leading-relaxed text-muted-foreground">
-              Saving recalculates all {total} records and clears manager reviews, so every day is judged against the new rule.
+            <p className="mt-1 max-w-2xl text-[13px] leading-relaxed text-muted-foreground">
+              Saving recalculates all {total} records and clears manager reviews.
             </p>
           </div>
-          <div className="flex shrink-0 items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2 sm:justify-end">
             <Button
               variant="ghost"
               size="sm"
@@ -132,196 +163,180 @@ export default function RulesPage() {
           </div>
         </div>
 
-        <div className="space-y-4 px-5 py-5">
-          {locked && (
+        {locked && (
+          <div className="py-4">
             <InlineNote>Payroll has been sent — reopen the run on the Payroll page to change the policy.</InlineNote>
-          )}
-
-          <div className="grid gap-x-5 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
-            <div className="space-y-1.5">
-              <Label htmlFor="shift-start">Shift start</Label>
-              <input
-                id="shift-start"
-                type="time"
-                value={form.shift_start}
-                onChange={(event) => set('shift_start', event.target.value)}
-                className={inputClass + ' font-mono tnum'}
-              />
-              <p className="text-[11px] text-muted-foreground">Scheduled start of the paid day.</p>
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="shift-end">Shift end</Label>
-              <input
-                id="shift-end"
-                type="time"
-                value={form.shift_end}
-                onChange={(event) => set('shift_end', event.target.value)}
-                className={inputClass + ' font-mono tnum'}
-              />
-              <p className="text-[11px] text-muted-foreground">Scheduled end; leaving earlier is an early out.</p>
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="lunch" hint="minutes">
-                Unpaid lunch
-              </Label>
-              <input
-                id="lunch"
-                type="number"
-                min={0}
-                max={240}
-                value={form.unpaid_lunch_minutes}
-                onChange={(event) => set('unpaid_lunch_minutes', numberValue(event.target.value))}
-                className={inputClass + ' font-mono tnum'}
-              />
-              <p className="text-[11px] text-muted-foreground">Fixed deduction from the shift length.</p>
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="late-grace" hint="minutes">
-                Late grace
-              </Label>
-              <input
-                id="late-grace"
-                type="number"
-                min={0}
-                max={120}
-                value={form.late_grace_minutes}
-                onChange={(event) => set('late_grace_minutes', numberValue(event.target.value))}
-                className={inputClass + ' font-mono tnum'}
-              />
-              <p className="text-[11px] text-muted-foreground">
-                Arrivals after {lateCutoffLabel(form)} are late — then the full lateness is deducted.
-              </p>
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="early-grace" hint="minutes">
-                Early-out grace
-              </Label>
-              <input
-                id="early-grace"
-                type="number"
-                min={0}
-                max={120}
-                value={form.early_grace_minutes}
-                onChange={(event) => set('early_grace_minutes', numberValue(event.target.value))}
-                className={inputClass + ' font-mono tnum'}
-              />
-              <p className="text-[11px] text-muted-foreground">Leaving earlier than {time12(form.shift_end)} minus this grace is deducted in full.</p>
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="ot-start">Overtime starts</Label>
-              <input
-                id="ot-start"
-                type="time"
-                value={form.ot_start}
-                onChange={(event) => set('ot_start', event.target.value)}
-                className={inputClass + ' font-mono tnum'}
-              />
-              <p className="text-[11px] text-muted-foreground">Time worked before this is not overtime and not extra pay.</p>
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="ot-rounding">OT rounding</Label>
-              <select
-                id="ot-rounding"
-                value={form.ot_rounding}
-                onChange={(event) => set('ot_rounding', event.target.value as Policy['ot_rounding'])}
-                className={inputClass + ' appearance-none'}
-              >
-                <option value="down">Down to the nearest block</option>
-                <option value="up">Up to the nearest block</option>
-                <option value="nearest">Nearest block</option>
-              </select>
-              <p className="text-[11px] text-muted-foreground">The client&apos;s rule is down to 30-minute blocks.</p>
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="ot-increment">OT block size</Label>
-              <select
-                id="ot-increment"
-                value={form.ot_increment_minutes}
-                onChange={(event) => set('ot_increment_minutes', Number(event.target.value))}
-                className={inputClass + ' appearance-none'}
-              >
-                {[15, 30, 45, 60, 90, 120].map((value) => (
-                  <option key={value} value={value}>
-                    {value} minutes
-                  </option>
-                ))}
-              </select>
-              <p className="text-[11px] text-muted-foreground">Increment used when rounding overtime.</p>
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="ot-min" hint="minutes">
-                Minimum qualifying OT
-              </Label>
-              <input
-                id="ot-min"
-                type="number"
-                min={0}
-                max={240}
-                value={form.ot_min_qualifying_minutes}
-                onChange={(event) => set('ot_min_qualifying_minutes', numberValue(event.target.value))}
-                className={inputClass + ' font-mono tnum'}
-              />
-              <p className="text-[11px] text-muted-foreground">
-                Raw OT below this earns nothing. 0 means any overtime after the start time qualifies.
-              </p>
-            </div>
-            <div className="space-y-1.5">
-              <Label htmlFor="unusual-ot" hint="minutes">
-                Unusual OT threshold
-              </Label>
-              <input
-                id="unusual-ot"
-                type="number"
-                min={0}
-                max={720}
-                value={form.unusual_ot_threshold_minutes}
-                onChange={(event) => set('unusual_ot_threshold_minutes', numberValue(event.target.value))}
-                className={inputClass + ' font-mono tnum'}
-              />
-              <p className="text-[11px] text-muted-foreground">
-                Rounded OT at or above {compactHours(form.unusual_ot_threshold_minutes)} h is flagged for manager review.
-              </p>
-            </div>
           </div>
+        )}
 
-          {error && <ErrorText>{error}</ErrorText>}
-          {dirty && !error && (
-            <p className="text-xs font-medium text-warning-ink">
-              Unsaved changes — save to recalculate all {total} records{locked ? ' (reopen the payroll run first)' : ''}.
-            </p>
-          )}
+        <div>
+          <PolicyRow htmlFor="shift-start" label="Shift start" description="Scheduled start of the paid day.">
+            <input
+              id="shift-start"
+              type="time"
+              value={form.shift_start}
+              onChange={(event) => set('shift_start', event.target.value)}
+              className={inputClass + ' font-mono tnum'}
+            />
+          </PolicyRow>
+          <PolicyRow htmlFor="shift-end" label="Shift end" description="Scheduled end; leaving earlier is an early out.">
+            <input
+              id="shift-end"
+              type="time"
+              value={form.shift_end}
+              onChange={(event) => set('shift_end', event.target.value)}
+              className={inputClass + ' font-mono tnum'}
+            />
+          </PolicyRow>
+          <PolicyRow htmlFor="lunch" label="Unpaid lunch" hint="minutes" description="Fixed deduction from the shift length.">
+            <input
+              id="lunch"
+              type="number"
+              min={0}
+              max={240}
+              value={form.unpaid_lunch_minutes}
+              onChange={(event) => set('unpaid_lunch_minutes', numberValue(event.target.value))}
+              className={inputClass + ' font-mono tnum'}
+            />
+          </PolicyRow>
+          <PolicyRow
+            htmlFor="late-grace"
+            label="Late grace"
+            hint="minutes"
+            description={`Arrivals after ${lateCutoffLabel(form)} are late — then the full lateness is deducted.`}
+          >
+            <input
+              id="late-grace"
+              type="number"
+              min={0}
+              max={120}
+              value={form.late_grace_minutes}
+              onChange={(event) => set('late_grace_minutes', numberValue(event.target.value))}
+              className={inputClass + ' font-mono tnum'}
+            />
+          </PolicyRow>
+          <PolicyRow
+            htmlFor="early-grace"
+            label="Early-out grace"
+            hint="minutes"
+            description={`Leaving earlier than ${time12(form.shift_end)} minus this grace is deducted in full.`}
+          >
+            <input
+              id="early-grace"
+              type="number"
+              min={0}
+              max={120}
+              value={form.early_grace_minutes}
+              onChange={(event) => set('early_grace_minutes', numberValue(event.target.value))}
+              className={inputClass + ' font-mono tnum'}
+            />
+          </PolicyRow>
+          <PolicyRow htmlFor="ot-start" label="Overtime starts" description="Time worked before this is not overtime and not extra pay.">
+            <input
+              id="ot-start"
+              type="time"
+              value={form.ot_start}
+              onChange={(event) => set('ot_start', event.target.value)}
+              className={inputClass + ' font-mono tnum'}
+            />
+          </PolicyRow>
+          <PolicyRow htmlFor="ot-rounding" label="OT rounding" description="The client’s rule is down to 30-minute blocks.">
+            <select
+              id="ot-rounding"
+              value={form.ot_rounding}
+              onChange={(event) => set('ot_rounding', event.target.value as Policy['ot_rounding'])}
+              className={inputClass + ' appearance-none'}
+            >
+              <option value="down">Down to the nearest block</option>
+              <option value="up">Up to the nearest block</option>
+              <option value="nearest">Nearest block</option>
+            </select>
+          </PolicyRow>
+          <PolicyRow htmlFor="ot-increment" label="OT block size" description="Increment used when rounding overtime.">
+            <select
+              id="ot-increment"
+              value={form.ot_increment_minutes}
+              onChange={(event) => set('ot_increment_minutes', Number(event.target.value))}
+              className={inputClass + ' appearance-none'}
+            >
+              {[15, 30, 45, 60, 90, 120].map((value) => (
+                <option key={value} value={value}>
+                  {value} minutes
+                </option>
+              ))}
+            </select>
+          </PolicyRow>
+          <PolicyRow
+            htmlFor="ot-min"
+            label="Minimum qualifying OT"
+            hint="minutes"
+            description="Raw OT below this earns nothing. 0 means any overtime after the start time qualifies."
+          >
+            <input
+              id="ot-min"
+              type="number"
+              min={0}
+              max={240}
+              value={form.ot_min_qualifying_minutes}
+              onChange={(event) => set('ot_min_qualifying_minutes', numberValue(event.target.value))}
+              className={inputClass + ' font-mono tnum'}
+            />
+          </PolicyRow>
+          <PolicyRow
+            htmlFor="unusual-ot"
+            label="Unusual OT threshold"
+            hint="minutes"
+            description={`Rounded OT at or above ${compactHours(form.unusual_ot_threshold_minutes)} h is flagged for manager review.`}
+            borderBottom={false}
+          >
+            <input
+              id="unusual-ot"
+              type="number"
+              min={0}
+              max={720}
+              value={form.unusual_ot_threshold_minutes}
+              onChange={(event) => set('unusual_ot_threshold_minutes', numberValue(event.target.value))}
+              className={inputClass + ' font-mono tnum'}
+            />
+          </PolicyRow>
         </div>
+
+        {error && <div className="pt-4"><ErrorText>{error}</ErrorText></div>}
+        {dirty && !error && (
+          <p className="pt-4 text-xs font-medium text-warning-ink">
+            Unsaved changes — save to recalculate all {total} records{locked ? ' (reopen the payroll run first)' : ''}.
+          </p>
+        )}
       </section>
 
-      <div className="mt-6 grid items-start gap-6 lg:grid-cols-2">
-        <section className="rounded-xl border border-border bg-card p-5" aria-labelledby="math-heading">
-          <h2 id="math-heading" className="text-sm font-bold tracking-tight text-foreground">
+      <section className="mt-12 pt-8" aria-labelledby="math-heading">
+          <h2 id="math-heading" className="text-[15px] font-semibold tracking-tight text-foreground">
             How the numbers are built
           </h2>
-          <div className="mt-3 rounded-lg bg-primary px-4 py-3 font-mono text-[13px] font-medium text-primary-foreground">
+          <div className="mt-4 border-y border-border py-4 font-mono text-[13px] font-medium text-foreground">
             Payable = ({(standardMinutes / 60).toFixed(2)} − late − early out) + OT
           </div>
-          <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
+          <p className="mt-3 max-w-3xl text-[13px] leading-relaxed text-muted-foreground">
             Late and early-out minutes are only deducted once the grace is exceeded — then the whole gap from the scheduled time is deducted.
             Overtime is measured from {time12(form.ot_start)} and rounded before it is added.
           </p>
 
-          <ul className="mt-4 space-y-3 text-[13px] leading-relaxed">
-            <li className="rounded-lg border border-border px-3.5 py-2.5">
+          <ul className="mt-4 divide-y divide-border border-y border-border text-[13px] leading-relaxed">
+            <li className="py-4">
               <span className="font-semibold text-foreground">Maria — 9:07 → 6:45 PM.</span>{' '}
               <span className="text-muted-foreground">
                 7 min is inside the grace (not late); 15 min past 6:30 PM rounds down to 0 OT →{' '}
                 <span className="font-mono font-semibold text-foreground">8.00 hrs</span>.
               </span>
             </li>
-            <li className="rounded-lg border border-border px-3.5 py-2.5">
+            <li className="py-4">
               <span className="font-semibold text-foreground">John — 9:14 → 7:12 PM.</span>{' '}
               <span className="text-muted-foreground">
                 14 min late (past 9:10, so all 14 are deducted) and 42 min past 6:30 PM → 30 min OT → 7.77 + 0.50 ={' '}
                 <span className="font-mono font-semibold text-foreground">8.27 hrs</span>.
               </span>
             </li>
-            <li className="rounded-lg border border-border px-3.5 py-2.5">
+            <li className="py-4">
               <span className="font-semibold text-foreground">Anna — 8:55 → no clock-out.</span>{' '}
               <span className="text-muted-foreground">
                 Missing punch → <span className="font-semibold text-foreground">Pending</span> until a manager enters the time or rejects
@@ -330,37 +345,36 @@ export default function RulesPage() {
             </li>
           </ul>
 
-          <p className="mt-4 text-[10px] font-bold tracking-[0.12em] text-muted-foreground uppercase">Boundary checks</p>
-          <div className="mt-2 flex flex-wrap gap-1.5">
+          <p className="mt-5 text-[13px] font-semibold text-foreground">Boundary checks</p>
+          <div className="mt-2 flex flex-wrap gap-2">
             {BOUNDARIES.map((item) => (
-              <span key={item} className="rounded-md bg-secondary px-2 py-1 font-mono text-[11px] text-secondary-foreground">
+              <span key={item} className="border border-border px-2.5 py-1.5 font-mono text-[11px] text-secondary-foreground">
                 {item}
               </span>
             ))}
           </div>
-        </section>
+      </section>
 
-        <section className="rounded-xl border border-border bg-card p-5" aria-labelledby="about-heading">
-          <div className="flex flex-wrap items-start justify-between gap-3">
+      <section className="mt-12 pt-8" aria-labelledby="about-heading">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div>
-              <h2 id="about-heading" className="text-sm font-bold tracking-tight text-foreground">
+              <h2 id="about-heading" className="text-[15px] font-semibold tracking-tight text-foreground">
                 About this prototype
               </h2>
-              <p className="mt-0.5 text-xs text-muted-foreground">Single manager desk, no login, seeded demo data.</p>
+              <p className="mt-1 text-[13px] text-muted-foreground">Single manager desk, no login, seeded demo data.</p>
             </div>
             <Button variant="outline" size="sm" onClick={() => setConfirmReset(true)}>
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               Reset demo data
             </Button>
           </div>
-          <p className="mt-3 text-[13px] leading-relaxed text-muted-foreground">
+          <p className="mt-3 max-w-3xl text-[13px] leading-relaxed text-muted-foreground">
             Express API with a SQLite database behind a React front end. Sixteen sample attendance records for{' '}
             <span className="font-semibold text-foreground">Tue, Dec 22, 2026</span> across three sites, the client&apos;s rules in a
             single policy record, manager decisions logged per day, and a locked payroll snapshot with CSV export. Resetting restores
             the original records, policy and empty review queue.
           </p>
-        </section>
-      </div>
+      </section>
 
       <ConfirmDialog
         open={confirmReset}

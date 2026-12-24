@@ -51,14 +51,14 @@ function BrandText() {
 export function Sidebar({ state }: { state: State }) {
   const pending = state.summary.pending_count
   return (
-    <aside className="fixed inset-y-0 left-0 z-30 hidden w-64 flex-col bg-sidebar lg:flex">
+    <aside className="fixed inset-y-0 left-0 z-30 hidden w-72 flex-col bg-sidebar lg:flex">
       <div className="flex items-center gap-3 px-5 pt-6 pb-6">
         <BrandMark />
         <BrandText />
       </div>
 
       <p className="px-5 pb-2 text-[10px] font-bold tracking-[0.16em] text-muted-foreground/80 uppercase">Workflow</p>
-      <nav aria-label="Main" className="flex-1 space-y-0.5 px-2">
+      <nav aria-label="Main" className="flex-1 space-y-0.5 px-1">
         {NAV_ITEMS.map((item) => {
           const Icon = item.icon
           const badge = item.badgeKey === 'pending' ? pending : 0
@@ -69,7 +69,7 @@ export function Sidebar({ state }: { state: State }) {
               end={item.end}
               className={({ isActive }) =>
                 cn(
-                  'sidebar-option flex items-center gap-3 rounded-lg px-3 py-2 text-[13px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40',
+                  'sidebar-option flex w-full items-center gap-3 rounded-lg px-3 py-2 text-[13px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40',
                   isActive
                     ? 'bg-primary/10 text-primary'
                     : 'text-muted-foreground hover:bg-secondary hover:text-foreground',

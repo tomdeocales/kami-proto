@@ -91,8 +91,8 @@ export function PageHeader({
     <header className="flex flex-col gap-5 pt-6 pb-7 sm:flex-row sm:items-end sm:justify-between">
       <div className="max-w-2xl space-y-2">
         <p className="text-[11px] font-bold tracking-[0.14em] text-primary/80 uppercase">{eyebrow}</p>
-        <h1 className="text-[27px] leading-[1.1] font-bold tracking-tight text-balance sm:text-[32px]">{title}</h1>
-        {description && <p className="max-w-xl text-sm leading-relaxed text-pretty text-muted-foreground">{description}</p>}
+        <h1 className="text-[27px] leading-tight font-semibold tracking-tight text-balance sm:text-[30px]">{title}</h1>
+        {description && <p className="max-w-xl text-[13px] leading-relaxed text-pretty text-muted-foreground">{description}</p>}
       </div>
       {actions && <div className="flex shrink-0 flex-wrap items-center gap-2">{actions}</div>}
     </header>

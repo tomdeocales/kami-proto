@@ -1,4 +1,4 @@
-import { BrowserRouter, Navigate, Outlet, Route, Routes } from 'react-router-dom'
+import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import { Toaster } from 'sonner'
 import { ErrorScreen, LoadingScreen, MobileNav, Sidebar, TopBar } from '@/components/app-shell'
 import AttendancePage from '@/pages/attendance'
@@ -10,6 +10,7 @@ import { useAppState } from '@/lib/state'
 
 function Shell() {
   const { state, error, isLoading, refresh } = useAppState()
+  const isRulesPage = useLocation().pathname === '/rules'
 
   if (isLoading) return <LoadingScreen />
   if (error || !state) return <ErrorScreen message={error instanceof Error ? error.message : undefined} onRetry={refresh} />
@@ -17,12 +18,18 @@ function Shell() {
   return (
     <div className="min-h-screen bg-sidebar text-foreground">
       <Sidebar state={state} />
-      <div className="flex min-h-screen flex-col lg:ml-64 lg:h-screen">
+      <div className="flex min-h-screen flex-col lg:ml-72 lg:h-screen">
         <TopBar state={state} />
         <MobileNav state={state} />
-        <div className="flex flex-1 flex-col lg:min-h-0 lg:px-3 lg:pt-3 lg:pb-3">
+        <div className="flex flex-1 flex-col lg:min-h-0 lg:px-1 lg:pt-3 lg:pb-3">
           <div className="flex-1 bg-background lg:min-h-0 lg:overflow-y-auto lg:rounded-2xl">
-            <main className="mx-auto w-full max-w-6xl px-4 pb-16 sm:px-6 lg:px-10">
+            <main
+              className={
+                isRulesPage
+                  ? 'mx-auto w-full max-w-6xl px-5 pt-4 pb-16 sm:px-10 sm:pt-5 lg:px-38 lg:pt-6 xl:px-46 2xl:px-54'
+                  : 'mx-auto w-full max-w-6xl px-4 pt-1 pb-16 sm:px-6 sm:pt-3 lg:px-10 lg:pt-5'
+              }
+            >
               <Outlet />
             </main>
           </div>
