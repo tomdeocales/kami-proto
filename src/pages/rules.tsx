@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react'
-import { RotateCcw, Save } from 'lucide-react'
+import { Pencil, RotateCcw, Save } from 'lucide-react'
 import { toast } from 'sonner'
 import { ErrorText, InlineNote, Label, inputClass } from '@/components/bits'
 import { ConfirmDialog } from '@/components/confirm-dialog'
@@ -58,13 +58,61 @@ function PolicyRow({
       }`}
     >
       <div className="space-y-1">
-        <Label htmlFor={htmlFor} hint={hint}>
+        <Label htmlFor={htmlFor} hint={hint} hintClassName="sm:translate-x-32">
           {label}
         </Label>
         <p className="text-[13px] leading-relaxed text-muted-foreground">{description}</p>
       </div>
       <div className="w-full sm:justify-self-end">{children}</div>
     </div>
+  )
+}
+
+function InlineTimeEdit({
+  id,
+  label,
+  value,
+  onChange,
+}: {
+  id: string
+  label: string
+  value: string
+  onChange: (value: string) => void
+}) {
+  const [editing, setEditing] = useState(false)
+
+  if (editing) {
+    return (
+      <div className="grid w-full grid-cols-[4.5rem_1.0625rem] items-center justify-end gap-4">
+        <input
+          id={id}
+          type="time"
+          value={value}
+          autoFocus
+          onChange={(event) => onChange(event.target.value)}
+          onBlur={() => setEditing(false)}
+          onClick={(event) => event.currentTarget.showPicker?.()}
+          className="rules-time-input w-full border-0 bg-transparent p-0 text-left font-mono text-sm text-muted-foreground focus:outline-none"
+        />
+        <Pencil
+          className="h-3.5 w-[1.0625rem] shrink-0 text-muted-foreground"
+          preserveAspectRatio="none"
+          aria-hidden="true"
+        />
+      </div>
+    )
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={() => setEditing(true)}
+      aria-label={`Edit ${label}`}
+      className="grid w-full grid-cols-[4.5rem_1.0625rem] items-center justify-end gap-4 text-sm text-muted-foreground transition-colors hover:text-foreground"
+    >
+      <span className="w-[4.5rem] text-left font-mono text-muted-foreground">{time12(value).replace(/^(\d):/, '0$1:')}</span>
+      <Pencil className="h-3.5 w-[1.0625rem] shrink-0" preserveAspectRatio="none" aria-hidden="true" />
+    </button>
   )
 }
 
@@ -172,32 +220,30 @@ export default function RulesPage() {
 
         <div>
           <PolicyRow htmlFor="shift-start" label="Shift start" description="Scheduled start of the paid day.">
-            <input
+            <InlineTimeEdit
               id="shift-start"
-              type="time"
+              label="shift start"
               value={form.shift_start}
-              onChange={(event) => set('shift_start', event.target.value)}
-              className={inputClass + ' font-mono tnum'}
+              onChange={(value) => set('shift_start', value)}
             />
           </PolicyRow>
           <PolicyRow htmlFor="shift-end" label="Shift end" description="Scheduled end; leaving earlier is an early out.">
-            <input
+            <InlineTimeEdit
               id="shift-end"
-              type="time"
+              label="shift end"
               value={form.shift_end}
-              onChange={(event) => set('shift_end', event.target.value)}
-              className={inputClass + ' font-mono tnum'}
+              onChange={(value) => set('shift_end', value)}
             />
           </PolicyRow>
           <PolicyRow htmlFor="lunch" label="Unpaid lunch" hint="minutes" description="Fixed deduction from the shift length.">
             <input
               id="lunch"
               type="number"
+              value={form.unpaid_lunch_minutes}
               min={0}
               max={240}
-              value={form.unpaid_lunch_minutes}
               onChange={(event) => set('unpaid_lunch_minutes', numberValue(event.target.value))}
-              className={inputClass + ' font-mono tnum'}
+              className="rules-minute-input ml-auto block text-left font-mono text-sm text-muted-foreground tnum"
             />
           </PolicyRow>
           <PolicyRow
@@ -209,11 +255,11 @@ export default function RulesPage() {
             <input
               id="late-grace"
               type="number"
+              value={form.late_grace_minutes}
               min={0}
               max={120}
-              value={form.late_grace_minutes}
               onChange={(event) => set('late_grace_minutes', numberValue(event.target.value))}
-              className={inputClass + ' font-mono tnum'}
+              className="rules-minute-input ml-auto block text-left font-mono text-sm text-muted-foreground tnum"
             />
           </PolicyRow>
           <PolicyRow
@@ -225,20 +271,19 @@ export default function RulesPage() {
             <input
               id="early-grace"
               type="number"
+              value={form.early_grace_minutes}
               min={0}
               max={120}
-              value={form.early_grace_minutes}
               onChange={(event) => set('early_grace_minutes', numberValue(event.target.value))}
-              className={inputClass + ' font-mono tnum'}
+              className="rules-minute-input ml-auto block text-left font-mono text-sm text-muted-foreground tnum"
             />
           </PolicyRow>
           <PolicyRow htmlFor="ot-start" label="Overtime starts" description="Time worked before this is not overtime and not extra pay.">
-            <input
+            <InlineTimeEdit
               id="ot-start"
-              type="time"
+              label="overtime start"
               value={form.ot_start}
-              onChange={(event) => set('ot_start', event.target.value)}
-              className={inputClass + ' font-mono tnum'}
+              onChange={(value) => set('ot_start', value)}
             />
           </PolicyRow>
           <PolicyRow htmlFor="ot-rounding" label="OT rounding" description="The client’s rule is down to 30-minute blocks.">
@@ -279,11 +324,11 @@ export default function RulesPage() {
             <input
               id="ot-min"
               type="number"
+              value={form.ot_min_qualifying_minutes}
               min={0}
               max={240}
-              value={form.ot_min_qualifying_minutes}
               onChange={(event) => set('ot_min_qualifying_minutes', numberValue(event.target.value))}
-              className={inputClass + ' font-mono tnum'}
+              className="rules-minute-input ml-auto block text-left font-mono text-sm text-muted-foreground tnum"
             />
           </PolicyRow>
           <PolicyRow
@@ -296,11 +341,11 @@ export default function RulesPage() {
             <input
               id="unusual-ot"
               type="number"
+              value={form.unusual_ot_threshold_minutes}
               min={0}
               max={720}
-              value={form.unusual_ot_threshold_minutes}
               onChange={(event) => set('unusual_ot_threshold_minutes', numberValue(event.target.value))}
-              className={inputClass + ' font-mono tnum'}
+              className="rules-minute-input ml-auto block text-left font-mono text-sm text-muted-foreground tnum"
             />
           </PolicyRow>
         </div>

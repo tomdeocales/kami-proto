@@ -155,17 +155,19 @@ export function Label({
   htmlFor,
   children,
   hint,
+  hintClassName,
 }: {
   htmlFor: string
   children: ReactNode
   hint?: ReactNode
+  hintClassName?: string
 }) {
   return (
     <div className="flex items-baseline justify-between gap-2">
       <label htmlFor={htmlFor} className="text-[13px] font-semibold text-foreground">
         {children}
       </label>
-      {hint && <span className="text-[11px] text-muted-foreground">{hint}</span>}
+      {hint && <span className={`text-[11px] text-muted-foreground ${hintClassName ?? ''}`}>{hint}</span>}
     </div>
   )
 }

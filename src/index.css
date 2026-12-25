@@ -127,6 +127,32 @@ dialog::backdrop {
   opacity: 0.7;
 }
 
+.rules-time-input::-webkit-calendar-picker-indicator {
+  display: none;
+}
+
+.rules-minute-input {
+  width: 6.5625rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  background-image: linear-gradient(var(--border), var(--border));
+  background-position: left bottom;
+  background-repeat: no-repeat;
+  background-size: calc(100% - 1.5rem) 1px;
+  padding: 0;
+}
+
+.rules-minute-input::-webkit-inner-spin-button,
+.rules-minute-input::-webkit-outer-spin-button {
+  opacity: 1;
+  margin: 0;
+}
+
+.rules-minute-input::-webkit-inner-spin-button {
+  margin-left: 0.5rem;
+}
+
 .rounded-sm,
 .rounded,
 .rounded-md,
