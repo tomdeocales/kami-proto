@@ -7,7 +7,7 @@ import { ConfirmDialog } from '@/components/confirm-dialog'
 import { AdjustDialog, RejectDialog } from '@/components/review-dialogs'
 import { Button } from '@/components/ui/button'
 import { kamiApi } from '@/lib/api'
-import { clockLabel, formatTimestamp, payableLabel } from '@/lib/format'
+import { clockLabel, cn, formatTimestamp, payableLabel } from '@/lib/format'
 import { useAppState } from '@/lib/state'
 import type { AttendanceRecord } from '@/lib/types'
 
@@ -230,41 +230,44 @@ export default function ExceptionsPage() {
             No decisions yet. Approved, adjusted and rejected records will be logged here with the manager&apos;s note.
           </p>
         ) : (
-          <div className="mt-3 overflow-hidden rounded-xl border border-border bg-card">
+          <div className="mt-3 overflow-hidden rounded-xl bg-card">
             <div className="overflow-x-auto">
               <table className="w-full min-w-[860px] text-sm">
                 <thead>
-                  <tr className="border-b border-border bg-secondary/60 text-left">
-                    <th scope="col" className="px-5 py-3 text-[11px] font-bold tracking-[0.08em] text-muted-foreground uppercase">
+                  <tr className="border-b border-border bg-white text-left">
+                    <th scope="col" className="px-5 py-2 text-[11px] font-bold tracking-[0.08em] text-muted-foreground uppercase">
                       Employee
                     </th>
-                    <th scope="col" className="px-3 py-3 text-[11px] font-bold tracking-[0.08em] text-muted-foreground uppercase">
+                    <th scope="col" className="px-3 py-2 text-[11px] font-bold tracking-[0.08em] text-muted-foreground uppercase">
                       Outcome
                     </th>
-                    <th scope="col" className="px-3 py-3 text-[11px] font-bold tracking-[0.08em] text-muted-foreground uppercase">
+                    <th scope="col" className="px-3 py-2 text-[11px] font-bold tracking-[0.08em] text-muted-foreground uppercase">
                       Decision
                     </th>
-                    <th scope="col" className="px-3 py-3 text-right text-[11px] font-bold tracking-[0.08em] text-muted-foreground uppercase">
+                    <th scope="col" className="px-3 py-2 text-right text-[11px] font-bold tracking-[0.08em] text-muted-foreground uppercase">
                       Payable
                     </th>
-                    <th scope="col" className="px-5 py-3 text-right text-[11px] font-bold tracking-[0.08em] text-muted-foreground uppercase">
+                    <th scope="col" className="px-5 py-2 text-right text-[11px] font-bold tracking-[0.08em] text-muted-foreground uppercase">
                       <span className="sr-only">Actions</span>
                     </th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-border">
+                <tbody>
                   {resolved.map((record) => {
                     const { review, calc, employee } = record
                     return (
-                      <tr key={record.id} className="align-top">
-                        <td className="px-5 py-3.5">
+                      <tr
+                        key={record.id}
+                        className="align-top border-b border-border transition-colors hover:border-foreground/35"
+                      >
+                        <td className="px-5 py-2.5">
                           <p className="font-semibold whitespace-nowrap text-foreground">{employee.name}</p>
                           <p className="mt-0.5 text-xs whitespace-nowrap text-muted-foreground">{employee.site}</p>
                         </td>
-                        <td className="px-3 py-3.5">
+                        <td className="px-3 py-2.5">
                           <StatusPill status={calc.status} />
                         </td>
-                        <td className="max-w-[340px] px-3 py-3.5">
+                        <td className="max-w-[340px] px-3 py-2.5">
                           <p className="text-[13px] leading-relaxed text-foreground">{resolutionTitle(record)}</p>
                           {review?.note && (
                             <p className="mt-1 text-xs leading-relaxed text-muted-foreground italic">“{review.note}”</p>
@@ -273,12 +276,12 @@ export default function ExceptionsPage() {
                             {review?.reviewed_by} · {review ? formatTimestamp(review.reviewed_at) : ''}
                           </p>
                         </td>
-                        <td className="px-3 py-3.5 text-right">
+                        <td className="px-3 py-2.5 text-right">
                           <span className="font-mono text-[13px] font-semibold tnum">
                             {calc.status === 'rejected' ? '—' : payableLabel(calc.payable_minutes)}
                           </span>
                         </td>
-                        <td className="px-5 py-3.5 text-right">
+                        <td className="px-5 py-2.5 text-right">
                           <Button
                             variant="ghost"
                             size="sm"

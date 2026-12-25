@@ -313,7 +313,7 @@ export default function RulesPage() {
           <h2 id="math-heading" className="text-[15px] font-semibold tracking-tight text-foreground">
             How the numbers are built
           </h2>
-          <div className="mt-4 border-y border-border py-4 font-mono text-[13px] font-medium text-foreground">
+          <div className="mt-2 py-2 font-mono text-[13px] font-medium text-foreground">
             Payable = ({(standardMinutes / 60).toFixed(2)} − late − early out) + OT
           </div>
           <p className="mt-3 max-w-3xl text-[13px] leading-relaxed text-muted-foreground">
@@ -321,22 +321,22 @@ export default function RulesPage() {
             Overtime is measured from {time12(form.ot_start)} and rounded before it is added.
           </p>
 
-          <ul className="mt-4 divide-y divide-border border-y border-border text-[13px] leading-relaxed">
-            <li className="py-4">
+          <ul className="mt-4 space-y-3 text-[13px] leading-relaxed">
+            <li>
               <span className="font-semibold text-foreground">Maria — 9:07 → 6:45 PM.</span>{' '}
               <span className="text-muted-foreground">
                 7 min is inside the grace (not late); 15 min past 6:30 PM rounds down to 0 OT →{' '}
                 <span className="font-mono font-semibold text-foreground">8.00 hrs</span>.
               </span>
             </li>
-            <li className="py-4">
+            <li>
               <span className="font-semibold text-foreground">John — 9:14 → 7:12 PM.</span>{' '}
               <span className="text-muted-foreground">
                 14 min late (past 9:10, so all 14 are deducted) and 42 min past 6:30 PM → 30 min OT → 7.77 + 0.50 ={' '}
                 <span className="font-mono font-semibold text-foreground">8.27 hrs</span>.
               </span>
             </li>
-            <li className="py-4">
+            <li>
               <span className="font-semibold text-foreground">Anna — 8:55 → no clock-out.</span>{' '}
               <span className="text-muted-foreground">
                 Missing punch → <span className="font-semibold text-foreground">Pending</span> until a manager enters the time or rejects
@@ -348,7 +348,7 @@ export default function RulesPage() {
           <p className="mt-5 text-[13px] font-semibold text-foreground">Boundary checks</p>
           <div className="mt-2 flex flex-wrap gap-2">
             {BOUNDARIES.map((item) => (
-              <span key={item} className="border border-border px-2.5 py-1.5 font-mono text-[11px] text-secondary-foreground">
+              <span key={item} className="border border-border bg-white px-2.5 py-1.5 font-mono text-[11px] text-secondary-foreground">
                 {item}
               </span>
             ))}

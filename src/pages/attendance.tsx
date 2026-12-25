@@ -3,19 +3,39 @@ import { Link } from 'react-router-dom'
 import { Lock } from 'lucide-react'
 import { toast } from 'sonner'
 import { Banner, ExceptionChip, InlineNote, PageHeader, StatusPill, timeInputClass } from '@/components/bits'
+import { TableDetailPanel, TableDetailRow, TableToolbar } from '@/components/table-layout'
 import { Button } from '@/components/ui/button'
 import { kamiApi } from '@/lib/api'
 import { cn, decimalHours, formatWorkDate, minutesLabel, payableLabel, time12 } from '@/lib/format'
 import { useAppState } from '@/lib/state'
-import type { AttendanceRecord } from '@/lib/types'
+import type { AttendanceRecord, RecordStatus } from '@/lib/types'
 
 export default function AttendancePage() {
   const { state, applyState, refresh } = useAppState()
   const [savingId, setSavingId] = useState<number | null>(null)
+  const [selectedRecordId, setSelectedRecordId] = useState<number | null>(null)
+  const [query, setQuery] = useState('')
+  const [statusFilter, setStatusFilter] = useState<'all' | RecordStatus>('all')
   if (!state) return null
 
   const locked = state.payroll.submitted
   const { records, policy, summary, work_date } = state
+  const searchTerm = query.trim().toLowerCase()
+  const filteredRecords = records.filter((record) => {
+    const matchesStatus = statusFilter === 'all' || record.calc.status === statusFilter
+    const searchable = [
+      record.employee.name,
+      record.employee.code,
+      record.employee.role,
+      record.employee.site,
+      record.calc.status,
+      ...record.calc.exceptions.map((flag) => flag.label),
+    ]
+      .join(' ')
+      .toLowerCase()
+    return matchesStatus && (!searchTerm || searchable.includes(searchTerm))
+  })
+  const selectedRecord = filteredRecords.find((record) => record.id === selectedRecordId) ?? filteredRecords[0] ?? null
 
   async function editPunch(record: AttendanceRecord, field: 'clock_in' | 'clock_out', value: string) {
     setSavingId(record.id)
@@ -71,39 +91,62 @@ export default function AttendancePage() {
         </InlineNote>
       </div>
 
-      <section className="overflow-hidden rounded-xl border border-border bg-card" aria-label="Attendance records">
-        <div className="overflow-x-auto">
+      <section aria-label="Attendance records">
+        <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_300px]">
+          <div className="min-w-0 overflow-hidden bg-card">
+            <TableToolbar query={query} onQueryChange={setQuery} placeholder="Search attendance">
+              <select
+                aria-label="Filter attendance by status"
+                value={statusFilter}
+                onChange={(event) => setStatusFilter(event.target.value as 'all' | RecordStatus)}
+                className="h-9 border border-input bg-white px-3 text-xs text-foreground"
+              >
+                <option value="all">All statuses</option>
+                <option value="needs_review">Needs review</option>
+                <option value="clean">Clean</option>
+                <option value="approved">Approved</option>
+                <option value="adjusted">Adjusted</option>
+                <option value="rejected">Rejected</option>
+              </select>
+            </TableToolbar>
+            <div className="overflow-x-auto">
           <table className="w-full min-w-[850px] text-sm">
             <thead>
-              <tr className="border-b border-border bg-secondary/60 text-left">
-                <th scope="col" className="px-5 py-3 text-[11px] font-bold tracking-[0.08em] text-muted-foreground uppercase">
+              <tr className="border-b border-border bg-white text-left">
+                <th scope="col" className="px-5 py-2 text-[11px] font-bold tracking-[0.08em] text-muted-foreground uppercase">
                   Employee
                 </th>
-                <th scope="col" className="px-3 py-3 text-[11px] font-bold tracking-[0.08em] text-muted-foreground uppercase">
+                <th scope="col" className="px-3 py-2 text-[11px] font-bold tracking-[0.08em] text-muted-foreground uppercase">
                   Clock in
                 </th>
-                <th scope="col" className="px-3 py-3 text-[11px] font-bold tracking-[0.08em] text-muted-foreground uppercase">
+                <th scope="col" className="px-3 py-2 text-[11px] font-bold tracking-[0.08em] text-muted-foreground uppercase">
                   Clock out
                 </th>
-                <th scope="col" className="px-3 py-3 text-right text-[11px] font-bold tracking-[0.08em] text-muted-foreground uppercase">
+                <th scope="col" className="px-3 py-2 text-right text-[11px] font-bold tracking-[0.08em] text-muted-foreground uppercase">
                   Late
                 </th>
-                <th scope="col" className="px-3 py-3 text-right text-[11px] font-bold tracking-[0.08em] text-muted-foreground uppercase">
+                <th scope="col" className="px-3 py-2 text-right text-[11px] font-bold tracking-[0.08em] text-muted-foreground uppercase">
                   OT
                 </th>
-                <th scope="col" className="px-3 py-3 text-[11px] font-bold tracking-[0.08em] text-muted-foreground uppercase">
+                <th scope="col" className="px-3 py-2 text-[11px] font-bold tracking-[0.08em] text-muted-foreground uppercase">
                   Exceptions
                 </th>
-                <th scope="col" className="px-3 py-3 text-right text-[11px] font-bold tracking-[0.08em] text-muted-foreground uppercase">
+                <th scope="col" className="px-3 py-2 text-right text-[11px] font-bold tracking-[0.08em] text-muted-foreground uppercase">
                   Payable
                 </th>
-                <th scope="col" className="px-5 py-3 text-[11px] font-bold tracking-[0.08em] text-muted-foreground uppercase">
+                <th scope="col" className="px-5 py-2 text-[11px] font-bold tracking-[0.08em] text-muted-foreground uppercase">
                   Status
                 </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-border">
-              {records.map((record) => {
+            <tbody>
+              {filteredRecords.length === 0 ? (
+                <tr>
+                  <td colSpan={8} className="px-5 py-8 text-center text-sm text-muted-foreground">
+                    No attendance records match these filters.
+                  </td>
+                </tr>
+              ) : filteredRecords.map((record) => {
                 const { calc, employee, review } = record
                 const saving = savingId === record.id
                 const disabled = locked || saving
@@ -119,14 +162,30 @@ export default function AttendancePage() {
                     : undefined
 
                 return (
-                  <tr key={record.id} className={cn('align-top transition-colors hover:bg-secondary/30', saving && 'opacity-60')}>
-                    <td className="px-5 py-3">
+                  <tr
+                    key={record.id}
+                    tabIndex={0}
+                    aria-selected={selectedRecord?.id === record.id}
+                    onClick={() => setSelectedRecordId(record.id)}
+                    onKeyDown={(event) => {
+                      if (event.target === event.currentTarget && (event.key === 'Enter' || event.key === ' ')) {
+                        event.preventDefault()
+                        setSelectedRecordId(record.id)
+                      }
+                    }}
+                    className={cn(
+                      'align-top border-b border-border transition-colors hover:bg-[#eeeeee] hover:border-foreground/35 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary',
+                      selectedRecord?.id === record.id && 'bg-[#eeeeee] hover:bg-[#eeeeee]',
+                      saving && 'opacity-60',
+                    )}
+                  >
+                    <td className="px-5 py-2">
                       <p className="font-semibold whitespace-nowrap text-foreground">{employee.name}</p>
                       <p className="mt-0.5 max-w-[190px] text-xs text-muted-foreground">
                         {employee.site} · {employee.role}
                       </p>
                     </td>
-                    <td className="px-2 py-3">
+                    <td className="px-2 py-2">
                       <input
                         type="time"
                         value={record.clock_in ?? ''}
@@ -140,7 +199,7 @@ export default function AttendancePage() {
                         <p className="mt-1 text-[11px] text-muted-foreground">adjusted to {time12(adjustedIn)}</p>
                       )}
                     </td>
-                    <td className="px-2 py-3">
+                    <td className="px-2 py-2">
                       <input
                         type="time"
                         value={record.clock_out ?? ''}
@@ -154,7 +213,7 @@ export default function AttendancePage() {
                         <p className="mt-1 text-[11px] text-muted-foreground">adjusted to {time12(adjustedOut)}</p>
                       )}
                     </td>
-                    <td className="px-3 py-3 text-right">
+                    <td className="px-3 py-2 text-right">
                       <span
                         className={cn(
                           'font-mono text-[13px] whitespace-nowrap tnum',
@@ -164,7 +223,7 @@ export default function AttendancePage() {
                         {calc.late_minutes > 0 ? minutesLabel(calc.late_minutes) : '—'}
                       </span>
                     </td>
-                    <td className="px-3 py-3 text-right">
+                    <td className="px-3 py-2 text-right">
                       <span
                         title={otTitle}
                         className={cn(
@@ -175,7 +234,7 @@ export default function AttendancePage() {
                         {calc.ot_minutes > 0 ? minutesLabel(calc.ot_minutes) : '—'}
                       </span>
                     </td>
-                    <td className="px-3 py-3">
+                    <td className="px-3 py-2">
                       {calc.exceptions.length > 0 ? (
                         <div className="flex max-w-[200px] flex-wrap gap-1">
                           {calc.exceptions.map((flag) => (
@@ -186,7 +245,7 @@ export default function AttendancePage() {
                         <span className="text-muted-foreground/60">—</span>
                       )}
                     </td>
-                    <td className="px-3 py-3 text-right">
+                    <td className="px-3 py-2 text-right">
                       <span
                         className={cn(
                           'font-mono text-[13px] font-semibold whitespace-nowrap tnum',
@@ -196,7 +255,7 @@ export default function AttendancePage() {
                         {rejected ? '—' : payableLabel(calc.payable_minutes)}
                       </span>
                     </td>
-                    <td className="px-5 py-3">
+                    <td className="px-5 py-2">
                       <StatusPill status={calc.status} />
                     </td>
                   </tr>
@@ -205,8 +264,9 @@ export default function AttendancePage() {
             </tbody>
           </table>
         </div>
-        <div className="flex flex-col gap-2 border-t border-border bg-secondary/40 px-5 py-3 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
+        <div className="flex flex-col gap-2 border-t border-border bg-white px-5 py-3 text-xs text-muted-foreground sm:flex-row sm:items-center sm:justify-between">
           <p>
+            Showing {filteredRecords.length} of {records.length} ·{' '}
             <span className="font-semibold text-foreground">{summary.counts.clean}</span> clean ·{' '}
             <span className="font-semibold text-foreground">{flagged}</span> need review ·{' '}
             <span className="font-semibold text-foreground">{summary.counts.approved + summary.counts.adjusted}</span> resolved ·{' '}
@@ -218,6 +278,32 @@ export default function AttendancePage() {
               ? ` · ${state.payroll.live.totals.pending_count} day${state.payroll.live.totals.pending_count === 1 ? '' : 's'} pending review`
               : ''}
           </p>
+        </div>
+          </div>
+          {selectedRecord && (
+            <TableDetailPanel
+              title={selectedRecord.employee.name}
+              subtitle={`${selectedRecord.employee.code} · ${selectedRecord.employee.site} · ${formatWorkDate(selectedRecord.work_date)}`}
+              badge={<StatusPill status={selectedRecord.calc.status} />}
+            >
+              <TableDetailRow label="Clock in">
+                {selectedRecord.calc.effective_clock_in ? time12(selectedRecord.calc.effective_clock_in) : '—'}
+              </TableDetailRow>
+              <TableDetailRow label="Clock out">
+                {selectedRecord.calc.effective_clock_out ? time12(selectedRecord.calc.effective_clock_out) : '—'}
+              </TableDetailRow>
+              <TableDetailRow label="Late">{minutesLabel(selectedRecord.calc.late_minutes)}</TableDetailRow>
+              <TableDetailRow label="Early out">{minutesLabel(selectedRecord.calc.early_minutes)}</TableDetailRow>
+              <TableDetailRow label="Overtime">{minutesLabel(selectedRecord.calc.ot_minutes)}</TableDetailRow>
+              <TableDetailRow label="Payable">{payableLabel(selectedRecord.calc.payable_minutes)}</TableDetailRow>
+              <TableDetailRow label="Exceptions">
+                {selectedRecord.calc.exceptions.length
+                  ? selectedRecord.calc.exceptions.map((flag) => flag.label).join(', ')
+                  : 'None'}
+              </TableDetailRow>
+              {selectedRecord.review?.note && <TableDetailRow label="Manager note">{selectedRecord.review.note}</TableDetailRow>}
+            </TableDetailPanel>
+          )}
         </div>
       </section>
     </div>

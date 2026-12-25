@@ -22,7 +22,7 @@ function Shell() {
         <TopBar state={state} />
         <MobileNav state={state} />
         <div className="flex flex-1 flex-col lg:min-h-0 lg:px-1 lg:pt-3 lg:pb-3">
-          <div className="flex-1 bg-background lg:min-h-0 lg:overflow-y-auto lg:rounded-2xl">
+          <div className="flex-1 bg-background lg:min-h-0 lg:overflow-y-auto lg:overscroll-y-contain lg:rounded-2xl">
             <main
               className={
                 isRulesPage

@@ -178,8 +178,8 @@ export default function PayrollPage() {
         />
       </section>
 
-      <section className="mt-6 overflow-hidden rounded-xl border border-border bg-card" aria-label="Payroll register">
-        <div className="flex flex-wrap items-end justify-between gap-2 border-b border-border px-5 py-4">
+      <section className="mt-6 overflow-hidden rounded-xl bg-card" aria-label="Payroll register">
+        <div className="flex flex-wrap items-end justify-between gap-2 px-0.5 py-4">
           <div>
             <h2 className="text-sm font-bold tracking-tight text-foreground">Payroll register</h2>
             <p className="mt-0.5 text-xs text-muted-foreground">
@@ -192,56 +192,55 @@ export default function PayrollPage() {
         <div className="overflow-x-auto">
           <table className="w-full min-w-[850px] text-sm">
             <thead>
-              <tr className="border-b border-border bg-secondary/60 text-left">
-                <th scope="col" className="px-5 py-3 text-[11px] font-bold tracking-[0.08em] text-muted-foreground uppercase">
+              <tr className="border-b border-border bg-white text-left">
+                <th scope="col" className="px-5 py-2 text-[11px] font-bold tracking-[0.08em] text-muted-foreground uppercase">
                   Employee
                 </th>
-                <th scope="col" className="px-3 py-3 text-[11px] font-bold tracking-[0.08em] text-muted-foreground uppercase">
+                <th scope="col" className="px-3 py-2 text-[11px] font-bold tracking-[0.08em] text-muted-foreground uppercase">
                   Clock in
                 </th>
-                <th scope="col" className="px-3 py-3 text-[11px] font-bold tracking-[0.08em] text-muted-foreground uppercase">
+                <th scope="col" className="px-3 py-2 text-[11px] font-bold tracking-[0.08em] text-muted-foreground uppercase">
                   Clock out
                 </th>
-                <th scope="col" className="px-3 py-3 text-right text-[11px] font-bold tracking-[0.08em] text-muted-foreground uppercase">
+                <th scope="col" className="px-3 py-2 text-right text-[11px] font-bold tracking-[0.08em] text-muted-foreground uppercase">
                   Late
                 </th>
-                <th scope="col" className="px-3 py-3 text-right text-[11px] font-bold tracking-[0.08em] text-muted-foreground uppercase">
+                <th scope="col" className="px-3 py-2 text-right text-[11px] font-bold tracking-[0.08em] text-muted-foreground uppercase">
                   OT
                 </th>
-                <th scope="col" className="px-3 py-3 text-[11px] font-bold tracking-[0.08em] text-muted-foreground uppercase">
+                <th scope="col" className="px-3 py-2 text-[11px] font-bold tracking-[0.08em] text-muted-foreground uppercase">
                   Exception
                 </th>
-                <th scope="col" className="px-3 py-3 text-right text-[11px] font-bold tracking-[0.08em] text-muted-foreground uppercase">
+                <th scope="col" className="px-3 py-2 text-right text-[11px] font-bold tracking-[0.08em] text-muted-foreground uppercase">
                   Payable
                 </th>
                 {!run && (
-                  <th scope="col" className="px-5 py-3 text-[11px] font-bold tracking-[0.08em] text-muted-foreground uppercase">
+                  <th scope="col" className="px-5 py-2 text-[11px] font-bold tracking-[0.08em] text-muted-foreground uppercase">
                     Status
                   </th>
                 )}
               </tr>
             </thead>
-            <tbody className="divide-y divide-border">
+            <tbody>
               {rows.map((row) => {
-                const isPending = row.status === 'needs_review'
                 return (
                   <tr
                     key={row.record_id}
-                    className={cn('transition-colors hover:bg-secondary/30', isPending && 'bg-warning/[0.05]')}
+                    className="border-b border-border transition-colors hover:border-foreground/35"
                   >
-                    <td className="px-5 py-3">
+                    <td className="px-5 py-2">
                       <p className="font-semibold whitespace-nowrap text-foreground">{row.employee.name}</p>
                       <p className="mt-0.5 text-xs whitespace-nowrap text-muted-foreground">{row.employee.site}</p>
                     </td>
-                    <td className="px-3 py-3 font-mono text-[13px] tnum">{clockLabel(row.clock_in)}</td>
-                    <td className="px-3 py-3 font-mono text-[13px] tnum">{clockLabel(row.clock_out)}</td>
-                    <td className="px-3 py-3 text-right font-mono text-[13px] whitespace-nowrap tnum">
+                    <td className="px-3 py-2 font-mono text-[13px] tnum">{clockLabel(row.clock_in)}</td>
+                    <td className="px-3 py-2 font-mono text-[13px] tnum">{clockLabel(row.clock_out)}</td>
+                    <td className="px-3 py-2 text-right font-mono text-[13px] whitespace-nowrap tnum">
                       {row.late_minutes > 0 ? `${row.late_minutes} min` : '0'}
                     </td>
-                    <td className="px-3 py-3 text-right font-mono text-[13px] whitespace-nowrap tnum">
+                    <td className="px-3 py-2 text-right font-mono text-[13px] whitespace-nowrap tnum">
                       {row.ot_minutes > 0 ? `${row.ot_minutes} min` : '0'}
                     </td>
-                    <td className="px-3 py-3">
+                    <td className="px-3 py-2">
                       <span
                         title={row.note ?? undefined}
                         className={cn(
@@ -252,7 +251,7 @@ export default function PayrollPage() {
                         {row.exception_summary}
                       </span>
                     </td>
-                    <td className="px-3 py-3 text-right">
+                    <td className="px-3 py-2 text-right">
                       <span
                         className={cn(
                           'font-mono text-[13px] font-semibold whitespace-nowrap tnum',
@@ -263,7 +262,7 @@ export default function PayrollPage() {
                       </span>
                     </td>
                     {!run && (
-                      <td className="px-5 py-3">
+                      <td className="px-5 py-2">
                         <StatusPill status={row.status} />
                       </td>
                     )}
@@ -272,19 +271,19 @@ export default function PayrollPage() {
               })}
             </tbody>
             <tfoot>
-              <tr className="border-t border-border bg-secondary/50">
-                <td colSpan={3} className="px-5 py-3.5 text-[13px] font-bold text-foreground">
+              <tr className="border-t border-border bg-white">
+                <td colSpan={3} className="px-5 py-2.5 text-[13px] font-bold text-foreground">
                   Register total · {totals.employee_count} employees
                 </td>
-                <td className="px-3 py-3.5 text-right font-mono text-[13px] font-semibold tnum">{totals.late_minutes} min</td>
-                <td className="px-3 py-3.5 text-right font-mono text-[13px] font-semibold tnum">{totals.ot_minutes} min</td>
-                <td className="px-3 py-3.5 text-[13px] text-muted-foreground">
+                <td className="px-3 py-2.5 text-right font-mono text-[13px] font-semibold tnum">{totals.late_minutes} min</td>
+                <td className="px-3 py-2.5 text-right font-mono text-[13px] font-semibold tnum">{totals.ot_minutes} min</td>
+                <td className="px-3 py-2.5 text-[13px] text-muted-foreground">
                   {totals.excluded_count > 0 ? `${totals.excluded_count} rejected, excluded` : 'No rejected records'}
                 </td>
-                <td className="px-3 py-3.5 text-right font-mono text-sm font-bold tnum">
+                <td className="px-3 py-2.5 text-right font-mono text-sm font-bold tnum">
                   {decimalHours(totals.payable_minutes)} hrs
                 </td>
-                {!run && <td className="px-5 py-3.5" />}
+                {!run && <td className="px-5 py-2.5" />}
               </tr>
             </tfoot>
           </table>

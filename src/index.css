@@ -90,6 +90,14 @@
   }
 }
 
+@media (min-width: 64rem) {
+  html,
+  body {
+    height: 100%;
+    overflow: hidden;
+  }
+}
+
 .tnum {
   font-variant-numeric: tabular-nums;
 }
