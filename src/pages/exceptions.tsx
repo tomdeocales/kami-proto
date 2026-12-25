@@ -270,7 +270,7 @@ export default function ExceptionsPage() {
                         <td className="max-w-[340px] px-3 py-2.5">
                           <p className="text-[13px] leading-relaxed text-foreground">{resolutionTitle(record)}</p>
                           {review?.note && (
-                            <p className="mt-1 text-xs leading-relaxed text-muted-foreground italic">“{review.note}”</p>
+                            <p className="mt-1 break-all text-xs leading-relaxed text-muted-foreground italic">“{review.note}”</p>
                           )}
                           <p className="mt-1 text-[11px] text-muted-foreground">
                             {review?.reviewed_by} · {review ? formatTimestamp(review.reviewed_at) : ''}

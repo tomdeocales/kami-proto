@@ -88,7 +88,7 @@ export default function PayrollPage() {
               <a
                 href="/api/payroll/export"
                 download
-                className="inline-flex h-9 items-center justify-center gap-2 rounded-md border border-border bg-card px-3.5 text-sm font-semibold text-foreground transition-colors hover:bg-secondary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+                className="inline-flex h-9 items-center justify-center gap-2 rounded-md border border-border bg-card px-3.5 text-sm font-semibold text-foreground transition-colors hover:bg-secondary focus-visible:outline-none"
               >
                 <Download className="h-4 w-4" aria-hidden="true" />
                 Download CSV

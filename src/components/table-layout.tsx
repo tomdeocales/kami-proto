@@ -21,7 +21,7 @@ export function TableToolbar({
           value={query}
           onChange={(event) => onQueryChange(event.target.value)}
           placeholder={placeholder}
-          className="h-9 w-full border border-input bg-white pr-3 pl-9 text-sm text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
+          className="h-9 w-full border border-input bg-white pr-3 pl-9 text-sm text-foreground placeholder:text-muted-foreground focus-visible:outline-none"
         />
       </label>
       {children}
@@ -61,9 +61,9 @@ export function TableDetailPanel({
 
 export function TableDetailRow({ label, children }: { label: string; children: ReactNode }) {
   return (
-    <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] items-start gap-3 bg-white px-4 py-2.5 text-xs">
-      <dt className="text-muted-foreground">{label}</dt>
-      <dd className="text-right font-medium text-foreground">{children}</dd>
+    <div className="grid grid-cols-[5rem_minmax(0,1fr)] items-start gap-1 bg-white px-4 py-2.5 text-xs">
+      <dt className="text-muted-foreground">{label}:</dt>
+      <dd className="min-w-0 break-words text-left font-medium text-foreground">{children}</dd>
     </div>
   )
 }

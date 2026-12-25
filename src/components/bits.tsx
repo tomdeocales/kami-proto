@@ -171,7 +171,7 @@ export function Label({
 }
 
 export const inputClass =
-  'h-9 w-full rounded-md border border-input bg-card px-3 text-sm text-foreground transition-colors placeholder:text-muted-foreground focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 disabled:opacity-60'
+  'h-9 w-full rounded-md border border-input bg-card px-3 text-sm text-foreground transition-colors placeholder:text-muted-foreground focus-visible:outline-none disabled:opacity-60'
 
 export const timeInputClass =
-  'time-input h-8 w-[7rem] cursor-pointer rounded-md border border-input bg-card px-2 font-mono text-[13px] tnum text-foreground transition-colors hover:border-foreground/35 focus-visible:border-ring focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 disabled:opacity-60'
+  'time-input h-8 w-[7rem] cursor-pointer rounded-md border border-input bg-card px-2 font-mono text-[13px] tnum text-foreground transition-colors hover:border-foreground/35 focus-visible:outline-none disabled:opacity-60'

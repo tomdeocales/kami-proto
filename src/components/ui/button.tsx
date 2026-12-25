@@ -29,7 +29,7 @@ export function Button({
       type={type}
       className={cn(
         'inline-flex cursor-pointer items-center justify-center rounded-md font-semibold whitespace-nowrap transition-colors',
-        'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-1 focus-visible:ring-offset-background',
+        'focus-visible:outline-none',
         'disabled:pointer-events-none disabled:opacity-45',
         VARIANTS[variant],
         SIZES[size],

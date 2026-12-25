@@ -69,7 +69,7 @@ export function Sidebar({ state }: { state: State }) {
               end={item.end}
               className={({ isActive }) =>
                 cn(
-                  'sidebar-option flex w-full items-center gap-3 rounded-lg px-3 py-2 text-[13px] font-semibold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40',
+                  'sidebar-option flex w-full items-center gap-3 rounded-lg px-3 py-2 text-[13px] font-semibold transition-colors focus-visible:outline-none',
                   isActive
                     ? 'bg-[#eeeeee] text-foreground'
                     : 'text-muted-foreground hover:bg-[#eeeeee] hover:text-foreground',

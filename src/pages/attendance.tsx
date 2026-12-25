@@ -5,6 +5,7 @@ import { toast } from 'sonner'
 import { Banner, ExceptionChip, InlineNote, PageHeader, StatusPill, timeInputClass } from '@/components/bits'
 import { TableDetailPanel, TableDetailRow, TableToolbar } from '@/components/table-layout'
 import { Button } from '@/components/ui/button'
+import { Dropdown } from '@/components/ui/dropdown'
 import { kamiApi } from '@/lib/api'
 import { cn, decimalHours, formatWorkDate, minutesLabel, payableLabel, time12 } from '@/lib/format'
 import { useAppState } from '@/lib/state'
@@ -36,6 +37,9 @@ export default function AttendancePage() {
     return matchesStatus && (!searchTerm || searchable.includes(searchTerm))
   })
   const selectedRecord = filteredRecords.find((record) => record.id === selectedRecordId) ?? filteredRecords[0] ?? null
+  const showManagerNote = selectedRecord
+    ? selectedRecord.review?.action === 'adjusted' || selectedRecord.review?.action === 'rejected'
+    : statusFilter === 'all' || statusFilter === 'adjusted' || statusFilter === 'rejected'
 
   async function editPunch(record: AttendanceRecord, field: 'clock_in' | 'clock_out', value: string) {
     setSavingId(record.id)
@@ -95,19 +99,20 @@ export default function AttendancePage() {
         <div className="grid gap-4 xl:grid-cols-[minmax(0,1fr)_300px]">
           <div className="min-w-0 overflow-hidden bg-card">
             <TableToolbar query={query} onQueryChange={setQuery} placeholder="Search attendance">
-              <select
-                aria-label="Filter attendance by status"
+              <Dropdown<'all' | RecordStatus>
+                ariaLabel="Filter attendance by status"
                 value={statusFilter}
-                onChange={(event) => setStatusFilter(event.target.value as 'all' | RecordStatus)}
-                className="h-9 border border-input bg-white px-3 text-xs text-foreground"
-              >
-                <option value="all">All statuses</option>
-                <option value="needs_review">Needs review</option>
-                <option value="clean">Clean</option>
-                <option value="approved">Approved</option>
-                <option value="adjusted">Adjusted</option>
-                <option value="rejected">Rejected</option>
-              </select>
+                onChange={setStatusFilter}
+                className="w-44 shrink-0"
+                options={[
+                  { value: 'all', label: 'All statuses' },
+                  { value: 'needs_review', label: 'Needs review' },
+                  { value: 'clean', label: 'Clean' },
+                  { value: 'approved', label: 'Approved' },
+                  { value: 'adjusted', label: 'Adjusted' },
+                  { value: 'rejected', label: 'Rejected' },
+                ]}
+              />
             </TableToolbar>
             <div className="overflow-x-auto">
           <table className="w-full min-w-[850px] text-sm">
@@ -174,7 +179,7 @@ export default function AttendancePage() {
                       }
                     }}
                     className={cn(
-                      'align-top border-b border-border transition-colors hover:bg-[#eeeeee] hover:border-foreground/35 focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary',
+                      'align-top border-b border-border transition-colors hover:bg-[#eeeeee] hover:border-foreground/35',
                       selectedRecord?.id === record.id && 'bg-[#eeeeee] hover:bg-[#eeeeee]',
                       saving && 'opacity-60',
                     )}
@@ -280,30 +285,42 @@ export default function AttendancePage() {
           </p>
         </div>
           </div>
-          {selectedRecord && (
-            <TableDetailPanel
-              title={selectedRecord.employee.name}
-              subtitle={`${selectedRecord.employee.code} · ${selectedRecord.employee.site} · ${formatWorkDate(selectedRecord.work_date)}`}
-              badge={<StatusPill status={selectedRecord.calc.status} />}
-            >
-              <TableDetailRow label="Clock in">
-                {selectedRecord.calc.effective_clock_in ? time12(selectedRecord.calc.effective_clock_in) : '—'}
-              </TableDetailRow>
-              <TableDetailRow label="Clock out">
-                {selectedRecord.calc.effective_clock_out ? time12(selectedRecord.calc.effective_clock_out) : '—'}
-              </TableDetailRow>
-              <TableDetailRow label="Late">{minutesLabel(selectedRecord.calc.late_minutes)}</TableDetailRow>
-              <TableDetailRow label="Early out">{minutesLabel(selectedRecord.calc.early_minutes)}</TableDetailRow>
-              <TableDetailRow label="Overtime">{minutesLabel(selectedRecord.calc.ot_minutes)}</TableDetailRow>
-              <TableDetailRow label="Payable">{payableLabel(selectedRecord.calc.payable_minutes)}</TableDetailRow>
-              <TableDetailRow label="Exceptions">
-                {selectedRecord.calc.exceptions.length
+          <TableDetailPanel
+            title={selectedRecord?.employee.name ?? 'Attendance details'}
+            subtitle={
+              selectedRecord
+                ? `${selectedRecord.employee.code} · ${selectedRecord.employee.site} · ${formatWorkDate(selectedRecord.work_date)}`
+                : 'No matching attendance records'
+            }
+            badge={selectedRecord ? <StatusPill status={selectedRecord.calc.status} /> : undefined}
+          >
+            <TableDetailRow label="Clock in">
+              {selectedRecord
+                ? selectedRecord.calc.effective_clock_in
+                  ? time12(selectedRecord.calc.effective_clock_in)
+                  : '—'
+                : ''}
+            </TableDetailRow>
+            <TableDetailRow label="Clock out">
+              {selectedRecord
+                ? selectedRecord.calc.effective_clock_out
+                  ? time12(selectedRecord.calc.effective_clock_out)
+                  : '—'
+                : ''}
+            </TableDetailRow>
+            <TableDetailRow label="Late">{selectedRecord ? minutesLabel(selectedRecord.calc.late_minutes) : ''}</TableDetailRow>
+            <TableDetailRow label="Early out">{selectedRecord ? minutesLabel(selectedRecord.calc.early_minutes) : ''}</TableDetailRow>
+            <TableDetailRow label="Overtime">{selectedRecord ? minutesLabel(selectedRecord.calc.ot_minutes) : ''}</TableDetailRow>
+            <TableDetailRow label="Payable">{selectedRecord ? payableLabel(selectedRecord.calc.payable_minutes) : ''}</TableDetailRow>
+            <TableDetailRow label="Exceptions">
+              {selectedRecord
+                ? selectedRecord.calc.exceptions.length
                   ? selectedRecord.calc.exceptions.map((flag) => flag.label).join(', ')
-                  : 'None'}
-              </TableDetailRow>
-              {selectedRecord.review?.note && <TableDetailRow label="Manager note">{selectedRecord.review.note}</TableDetailRow>}
-            </TableDetailPanel>
-          )}
+                  : 'None'
+                : ''}
+            </TableDetailRow>
+            {showManagerNote && <TableDetailRow label="Manager note">{selectedRecord?.review?.note ?? ''}</TableDetailRow>}
+          </TableDetailPanel>
         </div>
       </section>
     </div>

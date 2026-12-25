@@ -85,6 +85,11 @@
     -webkit-font-smoothing: antialiased;
   }
 
+  :focus {
+    outline: none;
+    box-shadow: none;
+  }
+
   ::selection {
     background: oklch(0.34 0.11 248 / 0.16);
   }

@@ -57,7 +57,7 @@ export function Dialog({ open, onClose, title, description, children, footer, wi
             type="button"
             onClick={onClose}
             aria-label="Close dialog"
-            className="mt-0.5 inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50"
+            className="mt-0.5 inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground focus-visible:outline-none"
           >
             <X className="h-4 w-4" />
           </button>

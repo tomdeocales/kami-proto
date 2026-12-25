@@ -149,7 +149,7 @@ export default function OverviewPage() {
                 </div>
                 <Link
                   to={step.to}
-                  className="mt-auto inline-flex w-fit items-center gap-1 text-xs font-bold text-primary underline-offset-4 hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+                  className="mt-auto inline-flex w-fit items-center gap-1 text-xs font-bold text-primary underline-offset-4 hover:underline focus-visible:outline-none"
                 >
                   {step.linkLabel}
                   <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />

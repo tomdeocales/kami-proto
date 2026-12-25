@@ -4,6 +4,7 @@ import { toast } from 'sonner'
 import { ErrorText, InlineNote, Label, inputClass } from '@/components/bits'
 import { ConfirmDialog } from '@/components/confirm-dialog'
 import { Button } from '@/components/ui/button'
+import { Dropdown } from '@/components/ui/dropdown'
 import { kamiApi } from '@/lib/api'
 import { compactHours, lateCutoffLabel, parseHM, time12 } from '@/lib/format'
 import { useAppState } from '@/lib/state'
@@ -241,30 +242,33 @@ export default function RulesPage() {
             />
           </PolicyRow>
           <PolicyRow htmlFor="ot-rounding" label="OT rounding" description="The client’s rule is down to 30-minute blocks.">
-            <select
+            <Dropdown<Policy['ot_rounding']>
               id="ot-rounding"
+              ariaLabel="OT rounding"
               value={form.ot_rounding}
-              onChange={(event) => set('ot_rounding', event.target.value as Policy['ot_rounding'])}
-              className={inputClass + ' appearance-none'}
-            >
-              <option value="down">Down to the nearest block</option>
-              <option value="up">Up to the nearest block</option>
-              <option value="nearest">Nearest block</option>
-            </select>
+              onChange={(value) => set('ot_rounding', value)}
+              className="w-full"
+              buttonClassName={`${inputClass} pr-9`}
+              options={[
+                { value: 'down', label: 'Down to the nearest block' },
+                { value: 'up', label: 'Up to the nearest block' },
+                { value: 'nearest', label: 'Nearest block' },
+              ]}
+            />
           </PolicyRow>
           <PolicyRow htmlFor="ot-increment" label="OT block size" description="Increment used when rounding overtime.">
-            <select
+            <Dropdown<number>
               id="ot-increment"
+              ariaLabel="OT block size"
               value={form.ot_increment_minutes}
-              onChange={(event) => set('ot_increment_minutes', Number(event.target.value))}
-              className={inputClass + ' appearance-none'}
-            >
-              {[15, 30, 45, 60, 90, 120].map((value) => (
-                <option key={value} value={value}>
-                  {value} minutes
-                </option>
-              ))}
-            </select>
+              onChange={(value) => set('ot_increment_minutes', value)}
+              className="w-full"
+              buttonClassName={`${inputClass} pr-9`}
+              options={[15, 30, 45, 60, 90, 120].map((value) => ({
+                value,
+                label: `${value} minutes`,
+              }))}
+            />
           </PolicyRow>
           <PolicyRow
             htmlFor="ot-min"
