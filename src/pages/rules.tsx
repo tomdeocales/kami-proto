@@ -179,10 +179,10 @@ export default function RulesPage() {
         <p className="mt-2 text-sm text-muted-foreground">Manage attendance and overtime policy for this workspace.</p>
       </header>
 
-      <section aria-labelledby="policy-editor-heading">
+      <section className="mt-4" aria-labelledby="policy-editor-heading">
         <div className="flex flex-col gap-4 border-b border-border pb-4 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <h2 id="policy-editor-heading" className="text-[15px] font-semibold tracking-tight text-foreground">
+            <h2 id="policy-editor-heading" className="text-lg font-medium tracking-tight text-foreground">
               Details
             </h2>
             <p className="mt-1 max-w-2xl text-[13px] leading-relaxed text-muted-foreground">
@@ -359,7 +359,7 @@ export default function RulesPage() {
       </section>
 
       <section className="mt-12 pt-8" aria-labelledby="math-heading">
-          <h2 id="math-heading" className="text-[15px] font-semibold tracking-tight text-foreground">
+          <h2 id="math-heading" className="text-[15px] font-medium tracking-tight text-foreground">
             How the numbers are built
           </h2>
           <div className="mt-2 py-2 font-mono text-[13px] font-medium text-foreground">
@@ -407,7 +407,7 @@ export default function RulesPage() {
       <section className="mt-12 pt-8" aria-labelledby="about-heading">
           <div className="flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div>
-              <h2 id="about-heading" className="text-[15px] font-semibold tracking-tight text-foreground">
+              <h2 id="about-heading" className="text-[15px] font-medium tracking-tight text-foreground">
                 About this prototype
               </h2>
               <p className="mt-1 text-[13px] text-muted-foreground">Single manager desk, no login, seeded demo data.</p>
