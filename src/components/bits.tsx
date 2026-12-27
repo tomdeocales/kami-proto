@@ -6,8 +6,8 @@ import type { ExceptionFlag, RecordStatus } from '@/lib/types'
 const STATUS_META: Record<RecordStatus, { label: string; className: string; dot: string }> = {
   clean: { label: 'Clean', className: 'bg-success/20 text-success-ink', dot: 'bg-success' },
   needs_review: { label: 'Needs review', className: 'bg-warning/35 text-warning-ink', dot: 'bg-warning' },
-  approved: { label: 'Approved', className: 'bg-primary/15 text-primary', dot: 'bg-primary' },
-  adjusted: { label: 'Adjusted', className: 'bg-primary/15 text-primary', dot: 'bg-primary' },
+  approved: { label: 'Approved', className: 'bg-sky/25 text-sky-ink', dot: 'bg-sky' },
+  adjusted: { label: 'Adjusted', className: 'bg-lemon/30 text-lemon-ink', dot: 'bg-lemon' },
   rejected: { label: 'Rejected', className: 'bg-destructive/15 text-destructive', dot: 'bg-destructive' },
 }
 

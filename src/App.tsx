@@ -10,7 +10,9 @@ import { useAppState } from '@/lib/state'
 
 function Shell() {
   const { state, error, isLoading, refresh } = useAppState()
-  const isRulesPage = useLocation().pathname === '/rules'
+  const pathname = useLocation().pathname
+  const isRulesPage = pathname === '/rules'
+  const isExceptionsPage = pathname === '/exceptions'
 
   if (isLoading) return <LoadingScreen />
   if (error || !state) return <ErrorScreen message={error instanceof Error ? error.message : undefined} onRetry={refresh} />
@@ -22,12 +24,14 @@ function Shell() {
         <TopBar state={state} />
         <MobileNav state={state} />
         <div className="flex flex-1 flex-col lg:min-h-0 lg:px-1 lg:pt-3 lg:pb-3">
-          <div className="flex-1 bg-background lg:min-h-0 lg:overflow-y-auto lg:overscroll-y-contain lg:rounded-2xl">
+          <div className="flex flex-1 flex-col bg-background lg:min-h-0 lg:overflow-y-auto lg:overscroll-y-contain lg:rounded-2xl">
             <main
               className={
                 isRulesPage
-                  ? 'mx-auto w-full max-w-6xl px-5 pt-4 pb-16 sm:px-10 sm:pt-5 lg:px-38 lg:pt-6 xl:px-46 2xl:px-54'
-                  : 'mx-auto w-full max-w-6xl px-4 pt-1 pb-16 sm:px-6 sm:pt-3 lg:px-10 lg:pt-5'
+                  ? 'mx-auto w-full max-w-6xl shrink-0 px-5 pt-4 pb-16 sm:px-10 sm:pt-5 lg:px-38 lg:pt-6 xl:px-46 2xl:px-54'
+                  : isExceptionsPage
+                    ? 'flex w-full shrink-0 grow flex-col px-4 pt-1 sm:px-6 sm:pt-3 lg:px-10 lg:pt-5'
+                    : 'w-full shrink-0 px-4 pt-1 pb-16 sm:px-6 sm:pt-3 lg:px-10 lg:pt-5'
               }
             >
               <Outlet />

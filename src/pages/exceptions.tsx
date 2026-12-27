@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { CircleCheck, Lock, TriangleAlert } from 'lucide-react'
+import { ChevronDown, ChevronRight, CircleCheck, Lock, ShieldAlert, TriangleAlert } from 'lucide-react'
 import { toast } from 'sonner'
 import { Banner, InlineNote, PageHeader, StatusPill } from '@/components/bits'
 import { ConfirmDialog } from '@/components/confirm-dialog'
@@ -33,6 +33,29 @@ function resolutionTitle(record: AttendanceRecord) {
   return parts.join(' · ')
 }
 
+function ReviewNote({ note }: { note: string }) {
+  const [open, setOpen] = useState(false)
+  return (
+    <div className="mt-1.5">
+      <button
+        type="button"
+        onClick={() => setOpen((value) => !value)}
+        aria-expanded={open}
+        title={open ? 'Hide note' : 'Show note'}
+        className="inline-flex cursor-pointer items-center gap-1 text-xs font-semibold text-muted-foreground underline decoration-dotted underline-offset-2 transition-colors hover:text-foreground hover:decoration-solid"
+      >
+        {open ? <ChevronDown className="h-3.5 w-3.5" /> : <ChevronRight className="h-3.5 w-3.5" />}
+        Note
+      </button>
+      {open && (
+        <p className="mt-1.5 rounded-md bg-[#eeeeee] px-2.5 py-1.5 break-all text-xs leading-relaxed text-muted-foreground">
+          “{note}”
+        </p>
+      )}
+    </div>
+  )
+}
+
 export default function ExceptionsPage() {
   const { state, applyState, refresh } = useAppState()
   const [adjusting, setAdjusting] = useState<AttendanceRecord | null>(null)
@@ -41,6 +64,7 @@ export default function ExceptionsPage() {
   const [busyId, setBusyId] = useState<number | null>(null)
   const [undoBusy, setUndoBusy] = useState(false)
   const [selectedId, setSelectedId] = useState<number | null>(null)
+  const [activeTab, setActiveTab] = useState<'pending' | 'resolved'>('pending')
 
   if (!state) return null
 
@@ -82,7 +106,7 @@ export default function ExceptionsPage() {
   }
 
   return (
-    <div>
+    <div className="flex grow flex-col">
       <PageHeader
         eyebrow={`Manager review · ${state.manager.name}`}
         title="Resolve every exception before payroll."
@@ -90,7 +114,7 @@ export default function ExceptionsPage() {
       />
 
       {locked && (
-        <div className="mb-5">
+        <div className="shrink-0 pt-4 pb-2">
           <Banner
             tone="info"
             icon={<Lock className="h-4 w-4" aria-hidden="true" />}
@@ -115,254 +139,319 @@ export default function ExceptionsPage() {
         </InlineNote>
       </div>
 
-      <div className="-mx-4 grid gap-6 border-t border-border px-4 pt-5 sm:-mx-6 sm:px-6 lg:-mx-10 lg:grid-cols-[20rem_minmax(0,1fr)] lg:gap-0 lg:px-10">
-        <aside className="min-w-0 border-b border-border pb-6 lg:-mt-5 lg:border-r lg:border-b-0 lg:pr-6 lg:pt-5">
-          <div className="flex items-baseline justify-between gap-2">
-            <h2 id="pending-heading" className="text-base font-semibold tracking-tight text-foreground">
-              Waiting on review
-            </h2>
-            <span className="tnum font-mono text-sm font-semibold text-muted-foreground">{pending.length}</span>
-          </div>
-          {pending.length > 0 && <p className="mt-1 text-xs text-muted-foreground">Oldest first · employee record</p>}
+      <div
+        role="tablist"
+        aria-label="Exception views"
+        className="-mx-4 flex shrink-0 overflow-x-auto border-b border-border sm:-mx-6 lg:-mx-10"
+      >
+        {(
+          [
+            { id: 'pending', label: 'Waiting on review', count: pending.length, icon: ShieldAlert },
+            { id: 'resolved', label: 'Resolved', count: resolved.length, icon: CircleCheck },
+          ] as const
+        ).map((tab) => {
+          const Icon = tab.icon
+          const isActive = activeTab === tab.id
+          return (
+            <button
+              key={tab.id}
+              id={`tab-${tab.id}`}
+              type="button"
+              role="tab"
+              aria-selected={isActive}
+              aria-controls={`panel-${tab.id}`}
+              onClick={() => setActiveTab(tab.id)}
+              className={cn(
+                'relative flex shrink-0 items-center gap-3 px-4 py-3.5 text-left text-sm transition-colors sm:min-w-56',
+                isActive
+                  ? 'font-semibold text-[#0b57d0] hover:bg-[#eeeeee]'
+                  : 'font-medium text-muted-foreground hover:bg-[#eeeeee] hover:text-foreground',
+              )}
+            >
+              <Icon className="h-4 w-4 shrink-0" aria-hidden="true" />
+              <span className="whitespace-nowrap">{tab.label}</span>
+              <span
+                className={cn(
+                  'tnum ml-auto font-mono text-xs font-semibold',
+                  isActive ? 'text-[#0b57d0]' : 'text-muted-foreground',
+                )}
+              >
+                {tab.count}
+              </span>
+              {isActive && (
+                <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-[3px] bg-[#0b57d0]" />
+              )}
+            </button>
+          )
+        })}
+      </div>
 
-          {pending.length === 0 ? (
-            <p className="mt-4 border-t border-border pt-4 text-[13px] leading-relaxed text-muted-foreground">
-              No exceptions are waiting for review.
+      {activeTab === 'pending' && (
+        <div
+          id="panel-pending"
+          role="tabpanel"
+          aria-labelledby="tab-pending"
+          className="-mx-4 grid grow gap-6 px-4 sm:-mx-6 sm:px-6 lg:-mx-10 lg:grid-cols-[19rem_minmax(0,1fr)] lg:gap-0 lg:px-0"
+        >
+          <aside className="min-w-0 border-b border-border lg:relative lg:border-r lg:border-b-0">
+            {pending.length === 0 ? (
+              <p className="py-6 text-[13px] leading-relaxed text-muted-foreground lg:pl-10 lg:pr-6">
+                No exceptions are waiting for review.
+              </p>
+            ) : (
+              <div className="-mx-4 sm:-mx-6 lg:absolute lg:inset-0 lg:mx-0 lg:overflow-y-auto lg:overscroll-y-contain">
+                {pending.map((record) => {
+                  const isSelected = selected?.id === record.id
+                  const { calc, employee } = record
+                  const reasonSummary =
+                    calc.exceptions.length === 0
+                      ? '—'
+                      : calc.exceptions.length === 1
+                        ? calc.exceptions[0].label
+                        : `${calc.exceptions[0].label} +${calc.exceptions.length - 1}`
+                  const reasonTitle = calc.exceptions.map((flag) => flag.label).join(', ')
+                  return (
+                    <button
+                      key={record.id}
+                      type="button"
+                      onClick={() => setSelectedId(record.id)}
+                      aria-pressed={isSelected}
+                      className={cn(
+                        'w-full border-b border-border px-4 py-2 text-left transition-colors sm:px-6 lg:pl-10 lg:pr-6',
+                        isSelected ? 'bg-[#eeeeee]' : 'hover:bg-[#eeeeee]',
+                      )}
+                    >
+                      <span className="flex items-baseline gap-2">
+                        <span className="min-w-0 truncate text-[13px] font-semibold text-muted-foreground">{employee.name}</span>
+                        <span
+                          title={reasonTitle || undefined}
+                          className="shrink-0 text-xs font-medium text-warning-ink"
+                        >
+                          {reasonSummary}
+                        </span>
+                      </span>
+                    </button>
+                  )
+                })}
+              </div>
+            )}
+          </aside>
+
+          <section aria-labelledby="selected-heading" className="min-w-0 pb-16 lg:pt-5 lg:pr-10 lg:pl-8">
+            {selected ? (
+              (() => {
+                const { calc, employee, review } = selected
+                const missingPunch = calc.missing_clock_in || calc.missing_clock_out || calc.invalid_times
+                const busy = busyId === selected.id
+                const priorAdjust = review?.action === 'adjusted' ? review : null
+                const metrics = [
+                  { label: 'Late', value: calc.late_minutes > 0 ? `${calc.late_minutes} min` : '—' },
+                  { label: 'Early out', value: calc.early_minutes > 0 ? `${calc.early_minutes} min` : '—' },
+                  { label: 'OT credited', value: calc.ot_minutes > 0 ? `${calc.ot_minutes} min` : '—' },
+                  { label: 'Payable', value: payableLabel(calc.payable_minutes) },
+                ]
+                return (
+                  <article>
+                    <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-5">
+                      <div>
+                        <p className="text-[10px] font-bold tracking-[0.12em] text-muted-foreground uppercase">
+                          Selected exception
+                        </p>
+                        <h2 id="selected-heading" className="mt-1 text-xl font-semibold tracking-tight text-foreground">
+                          {employee.name}
+                        </h2>
+                        <p className="mt-1 text-xs text-muted-foreground">
+                          {employee.code} · {employee.role} · {employee.site}
+                        </p>
+                      </div>
+                      <StatusPill status={calc.status} />
+                    </div>
+
+                    <div className="grid grid-cols-2 gap-4 border-b border-border py-5 sm:grid-cols-4">
+                      {metrics.map((metric) => (
+                        <div key={metric.label}>
+                          <p className="text-[10px] font-bold tracking-[0.1em] text-muted-foreground uppercase">
+                            {metric.label}
+                          </p>
+                          <p className="tnum mt-1 font-mono text-sm font-semibold text-foreground">{metric.value}</p>
+                        </div>
+                      ))}
+                    </div>
+
+                    <div className="py-5">
+                      <p className="tnum font-mono text-[13px] font-semibold text-foreground">
+                        {clockLabel(calc.effective_clock_in)} <span className="text-muted-foreground">→</span>{' '}
+                        {calc.effective_clock_out ? clockLabel(calc.effective_clock_out) : 'no clock-out'}
+                      </p>
+                      <p className="mt-1 text-xs text-muted-foreground">{computedLine(selected)}</p>
+                    </div>
+
+                    <div className="border-t border-border py-5">
+                      <h3 className="text-sm font-semibold text-foreground">Reason for review</h3>
+                      <ul className="mt-3 space-y-2">
+                        {calc.exceptions.map((flag) => (
+                          <li key={flag.code} className="flex items-start gap-2 text-[13px] leading-relaxed text-muted-foreground">
+                            <TriangleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-warning-ink" aria-hidden="true" />
+                            <span>
+                              <span className="font-semibold text-foreground">{flag.label}.</span> {flag.detail}
+                            </span>
+                          </li>
+                        ))}
+                      </ul>
+                      {priorAdjust && (
+                        <p className="mt-3 text-xs text-muted-foreground">
+                          Currently adjusted by {priorAdjust.reviewed_by}
+                          {priorAdjust.note ? ` — “${priorAdjust.note}”` : ''}
+                        </p>
+                      )}
+                    </div>
+
+                    {missingPunch && (
+                      <p className="border-t border-border py-4 text-xs leading-relaxed text-warning-ink">
+                        This day has an incomplete punch, so there are no payable hours yet. Use{' '}
+                        <span className="font-semibold">Adjust</span> to enter the missing time, or{' '}
+                        <span className="font-semibold">Reject</span> the day.
+                      </p>
+                    )}
+
+                    <div className="flex flex-wrap justify-end border-t border-border pt-5">
+                      <div className="flex w-full divide-x divide-border border border-border sm:inline-flex sm:w-auto">
+                        <button
+                          type="button"
+                          onClick={() => approve(selected)}
+                          disabled={locked || busy || missingPunch}
+                          title={
+                            missingPunch
+                              ? 'Enter the missing time with Adjust before approving'
+                              : 'Accept the computed hours for this day'
+                          }
+                          className="inline-flex h-9 flex-1 cursor-pointer items-center justify-center px-4 text-sm font-semibold whitespace-nowrap text-foreground transition-colors hover:bg-[#eeeeee] disabled:pointer-events-none disabled:opacity-45 sm:flex-none"
+                        >
+                          {busy ? 'Approving…' : 'Approve'}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setAdjusting(selected)}
+                          disabled={locked || busy}
+                          className="inline-flex h-9 flex-1 cursor-pointer items-center justify-center px-4 text-sm font-semibold whitespace-nowrap text-foreground transition-colors hover:bg-[#eeeeee] disabled:pointer-events-none disabled:opacity-45 sm:flex-none"
+                        >
+                          Adjust
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setRejecting(selected)}
+                          disabled={locked || busy}
+                          className="inline-flex h-9 flex-1 cursor-pointer items-center justify-center px-4 text-sm font-semibold whitespace-nowrap text-destructive transition-colors hover:bg-destructive/10 disabled:pointer-events-none disabled:opacity-45 sm:flex-none"
+                        >
+                          Reject
+                        </button>
+                      </div>
+                    </div>
+                  </article>
+                )
+              })()
+            ) : (
+              <div className="flex min-h-64 flex-col items-center justify-center gap-2 py-12 text-center">
+                <CircleCheck className="h-8 w-8 text-success" aria-hidden="true" />
+                <p className="text-sm font-semibold text-foreground">All exceptions are resolved</p>
+                <p className="max-w-md text-[13px] leading-relaxed text-muted-foreground">
+                  Nothing is blocking the register. Check the calculated hours and send them on to KAMI Payroll when you&apos;re ready.
+                </p>
+                <Link to="/payroll" className="mt-1">
+                  <Button size="sm" variant="outline">
+                    Open payroll register
+                  </Button>
+                </Link>
+              </div>
+            )}
+          </section>
+        </div>
+      )}
+
+      {activeTab === 'resolved' && (
+        <section id="panel-resolved" role="tabpanel" aria-labelledby="tab-resolved" className="pt-10 pb-16">
+          {resolved.length === 0 ? (
+            <p className="py-12 text-center text-[13px] text-muted-foreground">
+              No decisions yet. Approved, adjusted and rejected records will be logged here with the manager&apos;s note.
             </p>
           ) : (
-            <div className="mt-2 lg:max-h-[calc(100vh-22rem)] lg:overflow-y-auto lg:overscroll-y-contain">
-              {pending.map((record) => {
-                const isSelected = selected?.id === record.id
-                const { calc, employee } = record
-                return (
-                  <button
-                    key={record.id}
-                    type="button"
-                    onClick={() => setSelectedId(record.id)}
-                    aria-pressed={isSelected}
-                    className={cn(
-                      'w-full border-b border-border border-l-2 px-3 py-3 text-left transition-colors',
-                      isSelected
-                        ? 'border-l-primary bg-[#eeeeee]'
-                        : 'border-l-transparent hover:bg-[#eeeeee]',
-                    )}
-                  >
-                    <span className="flex items-baseline justify-between gap-2">
-                      <span className="text-sm font-semibold text-foreground">{employee.name}</span>
-                      <span className="shrink-0 font-mono text-xs text-muted-foreground">
-                        {clockLabel(calc.effective_clock_in)}
-                      </span>
-                    </span>
-                    <span className="mt-0.5 block text-xs text-muted-foreground">
-                      {employee.site} · {employee.role}
-                    </span>
-                  </button>
-                )
-              })}
-            </div>
-          )}
-        </aside>
-
-        <section aria-labelledby="selected-heading" className="min-w-0 lg:pl-8">
-          {selected ? (
-            (() => {
-              const { calc, employee, review } = selected
-              const missingPunch = calc.missing_clock_in || calc.missing_clock_out || calc.invalid_times
-              const busy = busyId === selected.id
-              const priorAdjust = review?.action === 'adjusted' ? review : null
-              const metrics = [
-                { label: 'Late', value: calc.late_minutes > 0 ? `${calc.late_minutes} min` : '—' },
-                { label: 'Early out', value: calc.early_minutes > 0 ? `${calc.early_minutes} min` : '—' },
-                { label: 'OT credited', value: calc.ot_minutes > 0 ? `${calc.ot_minutes} min` : '—' },
-                { label: 'Payable', value: payableLabel(calc.payable_minutes) },
-              ]
-              return (
-                <article>
-                  <div className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-5">
-                    <div>
-                      <p className="text-[10px] font-bold tracking-[0.12em] text-muted-foreground uppercase">
-                        Selected exception
-                      </p>
-                      <h2 id="selected-heading" className="mt-1 text-xl font-semibold tracking-tight text-foreground">
-                        {employee.name}
-                      </h2>
-                      <p className="mt-1 text-xs text-muted-foreground">
-                        {employee.code} · {employee.role} · {employee.site}
-                      </p>
-                    </div>
-                    <StatusPill status={calc.status} />
-                  </div>
-
-                  <div className="grid grid-cols-2 gap-4 border-b border-border py-5 sm:grid-cols-4">
-                    {metrics.map((metric) => (
-                      <div key={metric.label}>
-                        <p className="text-[10px] font-bold tracking-[0.1em] text-muted-foreground uppercase">
-                          {metric.label}
-                        </p>
-                        <p className="tnum mt-1 font-mono text-sm font-semibold text-foreground">{metric.value}</p>
-                      </div>
-                    ))}
-                  </div>
-
-                  <div className="py-5">
-                    <p className="tnum font-mono text-[13px] font-semibold text-foreground">
-                      {clockLabel(calc.effective_clock_in)} <span className="text-muted-foreground">→</span>{' '}
-                      {calc.effective_clock_out ? clockLabel(calc.effective_clock_out) : 'no clock-out'}
-                    </p>
-                    <p className="mt-1 text-xs text-muted-foreground">{computedLine(selected)}</p>
-                  </div>
-
-                  <div className="border-t border-border py-5">
-                    <h3 className="text-sm font-semibold text-foreground">Reason for review</h3>
-                    <ul className="mt-3 space-y-2">
-                      {calc.exceptions.map((flag) => (
-                        <li key={flag.code} className="flex items-start gap-2 text-[13px] leading-relaxed text-muted-foreground">
-                          <TriangleAlert className="mt-0.5 h-3.5 w-3.5 shrink-0 text-warning-ink" aria-hidden="true" />
-                          <span>
-                            <span className="font-semibold text-foreground">{flag.label}.</span> {flag.detail}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
-                    {priorAdjust && (
-                      <p className="mt-3 text-xs text-muted-foreground">
-                        Currently adjusted by {priorAdjust.reviewed_by}
-                        {priorAdjust.note ? ` — “${priorAdjust.note}”` : ''}
-                      </p>
-                    )}
-                  </div>
-
-                  {missingPunch && (
-                    <p className="border-t border-border py-4 text-xs leading-relaxed text-warning-ink">
-                      This day has an incomplete punch, so there are no payable hours yet. Use{' '}
-                      <span className="font-semibold">Adjust</span> to enter the missing time, or{' '}
-                      <span className="font-semibold">Reject</span> the day.
-                    </p>
-                  )}
-
-                  <div className="flex flex-wrap justify-end gap-2 border-t border-border pt-5">
-                    <Button
-                      onClick={() => approve(selected)}
-                      disabled={locked || busy || missingPunch}
-                      title={
-                        missingPunch
-                          ? 'Enter the missing time with Adjust before approving'
-                          : 'Accept the computed hours for this day'
-                      }
-                    >
-                      {busy ? 'Approving…' : 'Approve'}
-                    </Button>
-                    <Button variant="outline" onClick={() => setAdjusting(selected)} disabled={locked || busy}>
-                      Adjust
-                    </Button>
-                    <Button variant="danger" onClick={() => setRejecting(selected)} disabled={locked || busy}>
-                      Reject
-                    </Button>
-                  </div>
-                </article>
-              )
-            })()
-          ) : (
-            <div className="flex min-h-64 flex-col items-center justify-center gap-2 py-12 text-center">
-              <CircleCheck className="h-8 w-8 text-success" aria-hidden="true" />
-              <p className="text-sm font-semibold text-foreground">All exceptions are resolved</p>
-              <p className="max-w-md text-[13px] leading-relaxed text-muted-foreground">
-                Nothing is blocking the register. Check the calculated hours and send them on to KAMI Payroll when you&apos;re ready.
-              </p>
-              <Link to="/payroll" className="mt-1">
-                <Button size="sm" variant="outline">
-                  Open payroll register
-                </Button>
-              </Link>
+            <div className="overflow-hidden bg-card">
+              <div className="overflow-x-auto">
+                <table className="w-full min-w-[860px] text-sm">
+                  <thead>
+                    <tr className="border-b border-border bg-white text-left">
+                      <th scope="col" className="py-2 pr-3 pl-4 text-[11px] font-bold tracking-[0.08em] text-muted-foreground uppercase">
+                        Employee
+                      </th>
+                      <th scope="col" className="px-3 py-2 text-[11px] font-bold tracking-[0.08em] text-muted-foreground uppercase">
+                        Outcome
+                      </th>
+                      <th scope="col" className="px-3 py-2 text-[11px] font-bold tracking-[0.08em] text-muted-foreground uppercase">
+                        Decision
+                      </th>
+                      <th scope="col" className="px-3 py-2 text-right text-[11px] font-bold tracking-[0.08em] text-muted-foreground uppercase">
+                        Payable
+                      </th>
+                      <th scope="col" className="py-2 pr-4 pl-3 text-right text-[11px] font-bold tracking-[0.08em] text-muted-foreground uppercase">
+                        <span className="sr-only">Actions</span>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {resolved.map((record) => {
+                      const { review, calc, employee } = record
+                      return (
+                        <tr
+                          key={record.id}
+                          className="align-top border-b border-border transition-colors hover:border-foreground/35"
+                        >
+                          <td className="py-2.5 pr-3 pl-4">
+                            <p className="font-semibold whitespace-nowrap text-foreground">{employee.name}</p>
+                            <p className="mt-0.5 text-xs whitespace-nowrap text-muted-foreground">{employee.site}</p>
+                          </td>
+                          <td className="px-3 py-2.5">
+                            <StatusPill status={calc.status} />
+                          </td>
+                          <td className="max-w-[340px] px-3 py-2.5">
+                            <p className="text-[13px] leading-relaxed text-foreground">{resolutionTitle(record)}</p>
+                            {review?.note &&
+                              (review.action === 'adjusted' || review.action === 'rejected' ? (
+                                <ReviewNote note={review.note} />
+                              ) : (
+                                <p className="mt-1 break-all text-xs leading-relaxed text-muted-foreground italic">
+                                  “{review.note}”
+                                </p>
+                              ))}
+                            <p className="mt-1 text-[11px] text-muted-foreground">
+                              {review?.reviewed_by} · {review ? formatTimestamp(review.reviewed_at) : ''}
+                            </p>
+                          </td>
+                          <td className="px-3 py-2.5 text-right">
+                            <span className="font-mono text-[13px] font-semibold tnum">
+                              {calc.status === 'rejected' ? '—' : payableLabel(calc.payable_minutes)}
+                            </span>
+                          </td>
+                          <td className="py-2.5 pr-4 pl-3 text-right">
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              disabled={locked}
+                              onClick={() => setUndoing(record)}
+                              aria-label={`Undo review for ${employee.name}`}
+                            >
+                              Undo
+                            </Button>
+                          </td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                </table>
+              </div>
             </div>
           )}
         </section>
-      </div>
-
-      <section aria-labelledby="resolved-heading" className="mt-9">
-        <div className="flex items-center justify-between gap-3">
-          <h2 id="resolved-heading" className="text-sm font-bold tracking-tight text-foreground">
-            Resolved
-            <span className="tnum ml-2 font-mono text-xs font-semibold text-muted-foreground">{resolved.length}</span>
-          </h2>
-        </div>
-
-        {resolved.length === 0 ? (
-          <p className="mt-3 rounded-xl border border-dashed border-border px-5 py-6 text-center text-[13px] text-muted-foreground">
-            No decisions yet. Approved, adjusted and rejected records will be logged here with the manager&apos;s note.
-          </p>
-        ) : (
-          <div className="mt-3 overflow-hidden rounded-xl bg-card">
-            <div className="overflow-x-auto">
-              <table className="w-full min-w-[860px] text-sm">
-                <thead>
-                  <tr className="border-b border-border bg-white text-left">
-                    <th scope="col" className="px-5 py-2 text-[11px] font-bold tracking-[0.08em] text-muted-foreground uppercase">
-                      Employee
-                    </th>
-                    <th scope="col" className="px-3 py-2 text-[11px] font-bold tracking-[0.08em] text-muted-foreground uppercase">
-                      Outcome
-                    </th>
-                    <th scope="col" className="px-3 py-2 text-[11px] font-bold tracking-[0.08em] text-muted-foreground uppercase">
-                      Decision
-                    </th>
-                    <th scope="col" className="px-3 py-2 text-right text-[11px] font-bold tracking-[0.08em] text-muted-foreground uppercase">
-                      Payable
-                    </th>
-                    <th scope="col" className="px-5 py-2 text-right text-[11px] font-bold tracking-[0.08em] text-muted-foreground uppercase">
-                      <span className="sr-only">Actions</span>
-                    </th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {resolved.map((record) => {
-                    const { review, calc, employee } = record
-                    return (
-                      <tr
-                        key={record.id}
-                        className="align-top border-b border-border transition-colors hover:border-foreground/35"
-                      >
-                        <td className="px-5 py-2.5">
-                          <p className="font-semibold whitespace-nowrap text-foreground">{employee.name}</p>
-                          <p className="mt-0.5 text-xs whitespace-nowrap text-muted-foreground">{employee.site}</p>
-                        </td>
-                        <td className="px-3 py-2.5">
-                          <StatusPill status={calc.status} />
-                        </td>
-                        <td className="max-w-[340px] px-3 py-2.5">
-                          <p className="text-[13px] leading-relaxed text-foreground">{resolutionTitle(record)}</p>
-                          {review?.note && (
-                            <p className="mt-1 break-all text-xs leading-relaxed text-muted-foreground italic">“{review.note}”</p>
-                          )}
-                          <p className="mt-1 text-[11px] text-muted-foreground">
-                            {review?.reviewed_by} · {review ? formatTimestamp(review.reviewed_at) : ''}
-                          </p>
-                        </td>
-                        <td className="px-3 py-2.5 text-right">
-                          <span className="font-mono text-[13px] font-semibold tnum">
-                            {calc.status === 'rejected' ? '—' : payableLabel(calc.payable_minutes)}
-                          </span>
-                        </td>
-                        <td className="px-5 py-2.5 text-right">
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            disabled={locked}
-                            onClick={() => setUndoing(record)}
-                            aria-label={`Undo review for ${employee.name}`}
-                          >
-                            Undo
-                          </Button>
-                        </td>
-                      </tr>
-                    )
-                  })}
-                </tbody>
-              </table>
-            </div>
-          </div>
-        )}
-      </section>
+      )}
 
       <AdjustDialog record={adjusting} onClose={() => setAdjusting(null)} />
       <RejectDialog record={rejecting} onClose={() => setRejecting(null)} />

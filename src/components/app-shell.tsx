@@ -156,7 +156,7 @@ export function TopBar({ state }: { state: State }) {
   const submitted = state.payroll.submitted
   return (
     <div className="sticky top-0 z-20 hidden bg-sidebar/95 backdrop-blur lg:block">
-      <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:px-6 lg:px-10">
+      <div className="flex h-14 w-full items-center justify-between gap-3 px-4 sm:px-6 lg:px-10">
         <p className="text-xs font-semibold tracking-wide text-muted-foreground">
           Payroll cutoff · {formatWorkDate(state.work_date)}
         </p>
