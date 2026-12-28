@@ -1,9 +1,8 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ChevronDown, ChevronRight, CircleCheck, Lock, PanelLeft, PanelRight, ShieldAlert, TriangleAlert, X } from 'lucide-react'
+import { Check, ChevronDown, ChevronRight, CircleCheck, Lock, PanelLeft, PanelRight, ShieldAlert, TriangleAlert, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { Banner, InlineNote, PageHeader, StatusPill } from '@/components/bits'
-import { ConfirmDialog } from '@/components/confirm-dialog'
 import { AdjustForm, RejectForm } from '@/components/review-dialogs'
 import { Button } from '@/components/ui/button'
 import { kamiApi } from '@/lib/api'
@@ -513,15 +512,42 @@ export default function ExceptionsPage() {
                             </span>
                           </td>
                           <td className="py-2.5 pr-4 pl-3 text-right">
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              disabled={locked}
-                              onClick={() => setUndoing(record)}
-                              aria-label={`Undo review for ${employee.name}`}
-                            >
-                              Undo
-                            </Button>
+                            <div className="flex flex-col items-end gap-1.5">
+                              <Button
+                                variant="ghost"
+                                size="sm"
+                                disabled={locked || undoing?.id === record.id}
+                                onClick={() => setUndoing(record)}
+                                aria-label={`Undo review for ${employee.name}`}
+                              >
+                                Undo
+                              </Button>
+                              {undoing?.id === record.id && (
+                                <div className="flex items-center gap-1.5">
+                                  <span className="text-[11px] whitespace-nowrap text-muted-foreground">You sure?</span>
+                                  <button
+                                    type="button"
+                                    onClick={undo}
+                                    disabled={undoBusy}
+                                    title="Confirm undo"
+                                    aria-label="Confirm undo"
+                                    className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-foreground transition-colors hover:bg-[#eeeeee] disabled:pointer-events-none disabled:opacity-45"
+                                  >
+                                    <Check className="h-3.5 w-3.5" />
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => setUndoing(null)}
+                                    disabled={undoBusy}
+                                    title="Cancel"
+                                    aria-label="Cancel undo"
+                                    className="inline-flex h-6 w-6 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-[#eeeeee] hover:text-foreground disabled:pointer-events-none disabled:opacity-45"
+                                  >
+                                    <X className="h-3.5 w-3.5" />
+                                  </button>
+                                </div>
+                              )}
+                            </div>
                           </td>
                         </tr>
                       )
@@ -533,21 +559,6 @@ export default function ExceptionsPage() {
           )}
         </section>
       )}
-
-      <ConfirmDialog
-        open={!!undoing}
-        onClose={() => setUndoing(null)}
-        onConfirm={undo}
-        busy={undoBusy}
-        title={undoing ? `Clear ${undoing.employee.name}'s review?` : 'Clear review?'}
-        description="The day returns to the review queue with its original punches and computed hours."
-        confirmLabel="Clear review"
-        tone="danger"
-      >
-        {undoing && undoing.review?.note && (
-          <p className="rounded-lg bg-secondary/70 p-3 text-[13px] text-muted-foreground italic">“{undoing.review.note}”</p>
-        )}
-      </ConfirmDialog>
     </div>
   )
 }
