@@ -3,16 +3,10 @@ import { TriangleAlert } from 'lucide-react'
 import { toast } from 'sonner'
 import { ErrorText, Label, inputClass } from '@/components/bits'
 import { Button } from '@/components/ui/button'
-import { Dialog } from '@/components/ui/dialog'
 import { kamiApi } from '@/lib/api'
 import { clockLabel, decimalHours, payableLabel, time12 } from '@/lib/format'
 import { useAppState } from '@/lib/state'
 import type { AttendanceRecord, Calc } from '@/lib/types'
-
-interface DialogProps {
-  record: AttendanceRecord | null
-  onClose: () => void
-}
 
 function PreviewPanel({ preview, error }: { preview: Calc | null; error: string | null }) {
   if (error) return <ErrorText>{error}</ErrorText>
@@ -32,7 +26,7 @@ function PreviewPanel({ preview, error }: { preview: Calc | null; error: string 
   ]
   return (
     <div className="space-y-3">
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3">
         {cells.map((cell) => (
           <div key={cell.label}>
             <p className="text-[10px] font-bold tracking-[0.1em] text-muted-foreground uppercase">{cell.label}</p>
@@ -78,7 +72,12 @@ function PreviewPanel({ preview, error }: { preview: Calc | null; error: string 
   )
 }
 
-export function AdjustDialog({ record, onClose }: DialogProps) {
+interface FormProps {
+  record: AttendanceRecord
+  onClose: () => void
+}
+
+export function AdjustForm({ record, onClose }: FormProps) {
   const { applyState } = useAppState()
   const [clockIn, setClockIn] = useState('')
   const [clockOut, setClockOut] = useState('')
@@ -90,7 +89,6 @@ export function AdjustDialog({ record, onClose }: DialogProps) {
   const [saving, setSaving] = useState(false)
 
   useEffect(() => {
-    if (!record) return
     const prior = record.review?.action === 'adjusted' ? record.review : null
     setClockIn(prior?.adjusted_clock_in ?? record.clock_in ?? '')
     setClockOut(prior?.adjusted_clock_out ?? record.clock_out ?? '')
@@ -102,7 +100,6 @@ export function AdjustDialog({ record, onClose }: DialogProps) {
   }, [record])
 
   useEffect(() => {
-    if (!record) return
     let cancelled = false
     const timer = setTimeout(async () => {
       try {
@@ -126,7 +123,6 @@ export function AdjustDialog({ record, onClose }: DialogProps) {
   }, [record, clockIn, clockOut, excusedLate])
 
   async function save() {
-    if (!record) return
     setSaving(true)
     setError(null)
     try {
@@ -148,91 +144,84 @@ export function AdjustDialog({ record, onClose }: DialogProps) {
     }
   }
 
-  if (!record) return null
-
   return (
-    <Dialog
-      open={!!record}
-      onClose={onClose}
-      wide
-      title={`Adjust ${record.employee.name}'s day`}
-      description={`${record.employee.code} · ${record.employee.role} · ${record.employee.site}. Recorded punches: ${clockLabel(record.clock_in)} → ${clockLabel(record.clock_out)}.`}
-      footer={
-        <>
-          <Button variant="outline" onClick={onClose} disabled={saving}>
-            Cancel
-          </Button>
-          <Button onClick={save} disabled={saving}>
-            {saving ? 'Saving…' : 'Save adjustment'}
-          </Button>
-        </>
-      }
-    >
-      <div className="space-y-4">
-        <div className="grid grid-cols-2 gap-3">
-          <div className="space-y-1.5">
-            <Label htmlFor="adjust-in">Clock in</Label>
-            <input
-              id="adjust-in"
-              type="time"
-              value={clockIn}
-              onChange={(event) => setClockIn(event.target.value)}
-              onClick={(event) => event.currentTarget.showPicker?.()}
-              className={inputClass + ' time-input font-mono tnum'}
-            />
-          </div>
-          <div className="space-y-1.5">
-            <Label htmlFor="adjust-out">Clock out</Label>
-            <input
-              id="adjust-out"
-              type="time"
-              value={clockOut}
-              onChange={(event) => setClockOut(event.target.value)}
-              onClick={(event) => event.currentTarget.showPicker?.()}
-              className={inputClass + ' time-input font-mono tnum'}
-            />
-          </div>
-        </div>
+    <div className="space-y-4">
+      <p className="text-xs leading-relaxed text-muted-foreground">
+        {clockLabel(record.clock_in)} → {clockLabel(record.clock_out)} recorded.
+      </p>
 
-        <label className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-border bg-card p-3">
-          <input
-            type="checkbox"
-            checked={excusedLate}
-            onChange={(event) => setExcusedLate(event.target.checked)}
-            className="mt-0.5 h-4 w-4 accent-[var(--color-primary)]"
-          />
-          <span>
-            <span className="block text-[13px] font-semibold text-foreground">Excuse the late arrival</span>
-            <span className="mt-0.5 block text-xs leading-relaxed text-muted-foreground">
-              Waives the late deduction for this day without changing the recorded punch.
-            </span>
-          </span>
-        </label>
-
-        <div className="rounded-lg border border-border bg-secondary/50 p-4">
-          <p className="mb-3 text-[10px] font-bold tracking-[0.12em] text-muted-foreground uppercase">Recalculated result</p>
-          <PreviewPanel preview={preview} error={previewError} />
-        </div>
-
+      <div className="grid grid-cols-2 gap-3">
         <div className="space-y-1.5">
-          <Label htmlFor="adjust-note">Manager note (required)</Label>
-          <textarea
-            id="adjust-note"
-            rows={3}
-            value={note}
-            onChange={(event) => setNote(event.target.value)}
-            placeholder="e.g. Verified with site supervisor — employee was on the floor at 9:05 AM."
-            className={inputClass + ' h-auto py-2 leading-relaxed'}
+          <Label htmlFor="adjust-in">Clock in</Label>
+          <input
+            id="adjust-in"
+            type="time"
+            value={clockIn}
+            onChange={(event) => setClockIn(event.target.value)}
+            onClick={(event) => event.currentTarget.showPicker?.()}
+            className={inputClass + ' time-input font-mono tnum'}
           />
         </div>
-
-        {error && <ErrorText>{error}</ErrorText>}
+        <div className="space-y-1.5">
+          <Label htmlFor="adjust-out">Clock out</Label>
+          <input
+            id="adjust-out"
+            type="time"
+            value={clockOut}
+            onChange={(event) => setClockOut(event.target.value)}
+            onClick={(event) => event.currentTarget.showPicker?.()}
+            className={inputClass + ' time-input font-mono tnum'}
+          />
+        </div>
       </div>
-    </Dialog>
+
+      <label className="flex cursor-pointer items-start gap-2.5 rounded-lg border border-border bg-card p-3">
+        <input
+          type="checkbox"
+          checked={excusedLate}
+          onChange={(event) => setExcusedLate(event.target.checked)}
+          className="mt-0.5 h-4 w-4 accent-[var(--color-primary)]"
+        />
+        <span>
+          <span className="block text-[13px] font-semibold text-foreground">Excuse the late arrival</span>
+          <span className="mt-0.5 block text-xs leading-relaxed text-muted-foreground">
+            Waives the late deduction for this day without changing the recorded punch.
+          </span>
+        </span>
+      </label>
+
+      <div className="rounded-lg border border-border bg-card p-4">
+        <p className="mb-3 text-[10px] font-bold tracking-[0.12em] text-muted-foreground uppercase">Recalculated result</p>
+        <PreviewPanel preview={preview} error={previewError} />
+      </div>
+
+      <div className="space-y-1.5">
+        <Label htmlFor="adjust-note">Manager note (required)</Label>
+        <textarea
+          id="adjust-note"
+          rows={3}
+          value={note}
+          onChange={(event) => setNote(event.target.value)}
+          placeholder="e.g. Verified with site supervisor — employee was on the floor at 9:05 AM."
+          className={inputClass + ' h-auto py-2 leading-relaxed'}
+        />
+      </div>
+
+      {error && <ErrorText>{error}</ErrorText>}
+
+      <div className="flex justify-end gap-2 pt-2">
+        <Button variant="outline" onClick={onClose} disabled={saving}>
+          Cancel
+        </Button>
+        <Button onClick={save} disabled={saving} className="bg-foreground hover:bg-foreground/90">
+          {saving ? 'Saving…' : 'Save adjustment'}
+        </Button>
+      </div>
+    </div>
   )
 }
 
-export function RejectDialog({ record, onClose }: DialogProps) {
+export function RejectForm({ record, onClose }: FormProps) {
   const { applyState } = useAppState()
   const [note, setNote] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -244,7 +233,6 @@ export function RejectDialog({ record, onClose }: DialogProps) {
   }, [record])
 
   async function save() {
-    if (!record) return
     setSaving(true)
     setError(null)
     try {
@@ -259,39 +247,35 @@ export function RejectDialog({ record, onClose }: DialogProps) {
     }
   }
 
-  if (!record) return null
-
   return (
-    <Dialog
-      open={!!record}
-      onClose={onClose}
-      title={`Reject ${record.employee.name}'s day?`}
-      description="The day is removed from this payroll run with 0 payable hours. The record stays on file and the rejection is logged under the manager's name."
-      footer={
-        <>
-          <Button variant="outline" onClick={onClose} disabled={saving}>
-            Cancel
-          </Button>
-          <Button variant="danger" onClick={save} disabled={saving}>
-            {saving ? 'Rejecting…' : 'Reject day'}
-          </Button>
-        </>
-      }
-    >
-      <div className="space-y-3">
-        <div className="space-y-1.5">
-          <Label htmlFor="reject-note">Reason (required)</Label>
-          <textarea
-            id="reject-note"
-            rows={3}
-            value={note}
-            onChange={(event) => setNote(event.target.value)}
-            placeholder="e.g. Duplicate punch — employee did not report to site this day."
-            className={inputClass + ' h-auto py-2 leading-relaxed'}
-          />
-        </div>
-        {error && <ErrorText>{error}</ErrorText>}
+    <div className="space-y-4">
+      <p className="text-xs leading-relaxed text-muted-foreground">
+        The day is removed from this payroll run with 0 payable hours. The record stays on file and the rejection is logged under
+        the manager&apos;s name.
+      </p>
+
+      <div className="space-y-1.5">
+        <Label htmlFor="reject-note">Reason (required)</Label>
+        <textarea
+          id="reject-note"
+          rows={3}
+          value={note}
+          onChange={(event) => setNote(event.target.value)}
+          placeholder="e.g. Duplicate punch — employee did not report to site this day."
+          className={inputClass + ' h-auto py-2 leading-relaxed'}
+        />
       </div>
-    </Dialog>
+
+      {error && <ErrorText>{error}</ErrorText>}
+
+      <div className="flex justify-end gap-2 pt-2">
+        <Button variant="outline" onClick={onClose} disabled={saving}>
+          Cancel
+        </Button>
+        <Button variant="danger" onClick={save} disabled={saving}>
+          {saving ? 'Rejecting…' : 'Reject day'}
+        </Button>
+      </div>
+    </div>
   )
 }

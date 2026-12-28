@@ -1,10 +1,10 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { ChevronDown, ChevronRight, CircleCheck, Lock, ShieldAlert, TriangleAlert } from 'lucide-react'
+import { ChevronDown, ChevronRight, CircleCheck, Lock, PanelLeft, PanelRight, ShieldAlert, TriangleAlert, X } from 'lucide-react'
 import { toast } from 'sonner'
 import { Banner, InlineNote, PageHeader, StatusPill } from '@/components/bits'
 import { ConfirmDialog } from '@/components/confirm-dialog'
-import { AdjustDialog, RejectDialog } from '@/components/review-dialogs'
+import { AdjustForm, RejectForm } from '@/components/review-dialogs'
 import { Button } from '@/components/ui/button'
 import { kamiApi } from '@/lib/api'
 import { clockLabel, cn, formatTimestamp, payableLabel } from '@/lib/format'
@@ -65,6 +65,7 @@ export default function ExceptionsPage() {
   const [undoBusy, setUndoBusy] = useState(false)
   const [selectedId, setSelectedId] = useState<number | null>(null)
   const [activeTab, setActiveTab] = useState<'pending' | 'resolved'>('pending')
+  const [toolCollapsed, setToolCollapsed] = useState(false)
 
   if (!state) return null
 
@@ -74,6 +75,29 @@ export default function ExceptionsPage() {
     .filter((record) => !!record.review)
     .sort((a, b) => (b.review?.reviewed_at ?? '').localeCompare(a.review?.reviewed_at ?? ''))
   const selected = pending.find((record) => record.id === selectedId) ?? pending[0] ?? null
+
+  const tool: { mode: 'adjust' | 'reject'; record: AttendanceRecord } | null = adjusting
+    ? { mode: 'adjust', record: adjusting }
+    : rejecting
+      ? { mode: 'reject', record: rejecting }
+      : null
+
+  function openTool(mode: 'adjust' | 'reject', record: AttendanceRecord) {
+    setSelectedId(record.id)
+    setAdjusting(mode === 'adjust' ? record : null)
+    setRejecting(mode === 'reject' ? record : null)
+    setToolCollapsed(false)
+  }
+
+  function closeTool() {
+    setAdjusting(null)
+    setRejecting(null)
+  }
+
+  function selectRecord(record: AttendanceRecord) {
+    setSelectedId(record.id)
+    closeTool()
+  }
 
   async function approve(record: AttendanceRecord) {
     setBusyId(record.id)
@@ -191,7 +215,14 @@ export default function ExceptionsPage() {
           id="panel-pending"
           role="tabpanel"
           aria-labelledby="tab-pending"
-          className="-mx-4 grid grow gap-6 px-4 sm:-mx-6 sm:px-6 lg:-mx-10 lg:grid-cols-[19rem_minmax(0,1fr)] lg:gap-0 lg:px-0"
+          className={cn(
+            '-mx-4 grid grow gap-6 px-4 sm:-mx-6 sm:px-6 lg:-mx-10 lg:gap-0 lg:px-0',
+            tool
+              ? toolCollapsed
+                ? 'lg:grid-cols-[19rem_minmax(0,1fr)_3.25rem]'
+                : 'lg:grid-cols-[19rem_minmax(0,1fr)_23rem]'
+              : 'lg:grid-cols-[19rem_minmax(0,1fr)]',
+          )}
         >
           <aside className="min-w-0 border-b border-border lg:relative lg:border-r lg:border-b-0">
             {pending.length === 0 ? (
@@ -214,7 +245,7 @@ export default function ExceptionsPage() {
                     <button
                       key={record.id}
                       type="button"
-                      onClick={() => setSelectedId(record.id)}
+                      onClick={() => selectRecord(record)}
                       aria-pressed={isSelected}
                       className={cn(
                         'w-full border-b border-border px-4 py-2 text-left transition-colors sm:px-6 lg:pl-10 lg:pr-6',
@@ -331,7 +362,7 @@ export default function ExceptionsPage() {
                         </button>
                         <button
                           type="button"
-                          onClick={() => setAdjusting(selected)}
+                          onClick={() => openTool('adjust', selected)}
                           disabled={locked || busy}
                           className="inline-flex h-9 flex-1 cursor-pointer items-center justify-center px-4 text-sm font-semibold whitespace-nowrap text-foreground transition-colors hover:bg-[#eeeeee] disabled:pointer-events-none disabled:opacity-45 sm:flex-none"
                         >
@@ -339,7 +370,7 @@ export default function ExceptionsPage() {
                         </button>
                         <button
                           type="button"
-                          onClick={() => setRejecting(selected)}
+                          onClick={() => openTool('reject', selected)}
                           disabled={locked || busy}
                           className="inline-flex h-9 flex-1 cursor-pointer items-center justify-center px-4 text-sm font-semibold whitespace-nowrap text-destructive transition-colors hover:bg-destructive/10 disabled:pointer-events-none disabled:opacity-45 sm:flex-none"
                         >
@@ -365,6 +396,56 @@ export default function ExceptionsPage() {
               </div>
             )}
           </section>
+
+          {tool && (
+            <aside className="min-w-0 border-t border-border bg-card lg:relative lg:border-t-0 lg:border-l">
+              {toolCollapsed ? (
+                <div className="flex items-center gap-2 px-4 py-2.5 lg:absolute lg:inset-0 lg:flex-col lg:items-center lg:gap-3 lg:px-0 lg:py-4">
+                  <button
+                    type="button"
+                    onClick={() => setToolCollapsed(false)}
+                    title="Expand tool"
+                    className="inline-flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-[#eeeeee] hover:text-foreground"
+                  >
+                    <PanelRight className="h-4 w-4" />
+                  </button>
+                  <span className="truncate text-xs font-semibold text-muted-foreground lg:[writing-mode:vertical-rl] lg:rotate-180">
+                    {tool.mode === 'adjust' ? 'Adjust' : 'Reject'}
+                  </span>
+                </div>
+              ) : (
+                <div className="flex flex-col">
+                  <header className="flex shrink-0 items-center justify-end gap-3 px-4 py-0.5">
+                    <div className="flex shrink-0 items-center gap-0.5">
+                      <button
+                        type="button"
+                        onClick={() => setToolCollapsed(true)}
+                        title="Collapse tool"
+                        className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-[#eeeeee] hover:text-foreground"
+                      >
+                        <PanelLeft className="h-4 w-4" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={closeTool}
+                        title="Close tool"
+                        className="inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-muted-foreground transition-colors hover:bg-[#eeeeee] hover:text-foreground"
+                      >
+                        <X className="h-4 w-4" />
+                      </button>
+                    </div>
+                  </header>
+                  <div className="px-4 py-4">
+                    {tool.mode === 'adjust' ? (
+                      <AdjustForm record={tool.record} onClose={closeTool} />
+                    ) : (
+                      <RejectForm record={tool.record} onClose={closeTool} />
+                    )}
+                  </div>
+                </div>
+              )}
+            </aside>
+          )}
         </div>
       )}
 
@@ -453,8 +534,6 @@ export default function ExceptionsPage() {
         </section>
       )}
 
-      <AdjustDialog record={adjusting} onClose={() => setAdjusting(null)} />
-      <RejectDialog record={rejecting} onClose={() => setRejecting(null)} />
       <ConfirmDialog
         open={!!undoing}
         onClose={() => setUndoing(null)}

@@ -63,7 +63,7 @@ export function Dialog({ open, onClose, title, description, children, footer, wi
           </button>
         </div>
         <div className="overflow-y-auto px-6 py-5">{children}</div>
-        {footer && <div className="flex flex-wrap items-center justify-end gap-2 border-t border-border bg-secondary/40 px-6 py-3.5">{footer}</div>}
+        {footer && <div className="flex flex-wrap items-center justify-end gap-2 bg-card px-6 py-3.5">{footer}</div>}
       </div>
     </dialog>
   )
